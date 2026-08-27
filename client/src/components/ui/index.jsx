@@ -99,6 +99,27 @@ export function Toggle({ checked, onChange, label, id }) {
 }
 
 /* ------------------------------- Form fields ------------------------------ */
+/**
+ * A switch with its label beside it.
+ *
+ * `Toggle` on its own is a bare control: it takes `label` for `aria-label` and
+ * renders no text, because most screens lay the wording out themselves. Passing
+ * a label to it and expecting to see something produces a row of unexplained
+ * switches — which is what the taxonomy editor was doing. Use this wherever the
+ * label is not already on the page.
+ */
+export function ToggleField({ id, label, hint, checked, onChange, className }) {
+  return (
+    <div className={cn('flex items-start justify-between gap-4', className)}>
+      <label htmlFor={id} className="cursor-pointer">
+        <span className="text-[0.9rem] font-medium text-ink">{label}</span>
+        {hint && <span className="mt-0.5 block text-[0.8rem] text-muted">{hint}</span>}
+      </label>
+      <Toggle id={id} label={label} checked={checked} onChange={onChange} />
+    </div>
+  )
+}
+
 export function Field({ label, hint, error, children, className }) {
   return (
     <label className={cn('block', className)}>

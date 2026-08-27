@@ -27,8 +27,18 @@ export default function Modal({ open, onClose, title, children, footer, width = 
       aria-modal="true"
       aria-label={typeof title === 'string' ? title : undefined}
     >
-      <div className={cn('w-full rounded-lg2 bg-white shadow-soft', width)}>
-        <header className="flex items-center justify-between border-b border-line px-5 py-4">
+      {/*
+        Capped and scrolled: a tall form (the taxonomy editor, a program's page
+        copy) otherwise runs past the bottom of the viewport and takes the Save
+        button with it, with no way to reach it.
+      */}
+      <div
+        className={cn(
+          'flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-lg2 bg-white shadow-soft',
+          width,
+        )}
+      >
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
           <h3 className="text-[1.05rem]">{title}</h3>
           <button
             type="button"
@@ -39,9 +49,9 @@ export default function Modal({ open, onClose, title, children, footer, width = 
             ✕
           </button>
         </header>
-        <div className="px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <footer className="flex justify-end gap-2 border-t border-line px-5 py-4">
+          <footer className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-4">
             {footer}
           </footer>
         )}

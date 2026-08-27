@@ -14,7 +14,7 @@ import {
   SelectField,
   TextAreaField,
   TextField,
-  Toggle,
+  ToggleField,
   useToast,
 } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
@@ -374,39 +374,43 @@ export default function Taxonomy() {
               <legend className="px-1 text-[0.8rem] font-semibold uppercase tracking-wide text-muted">
                 Where this term appears
               </legend>
-              <Toggle
+              <ToggleField
                 id="showInMenu"
                 label="Show in the site menu"
+                hint="Header and footer navigation."
                 checked={editing.showInMenu}
                 onChange={(v) => field('showInMenu', v)}
               />
-              <Toggle
+              <ToggleField
                 id="showInFilters"
                 label="Show in the catalogue filter sidebar"
+                hint="Visitors can filter by it on /courses."
                 checked={editing.showInFilters}
                 onChange={(v) => field('showInFilters', v)}
               />
-              <Toggle
+              <ToggleField
                 id="showOnCards"
                 label="Show on content cards"
                 checked={editing.showOnCards}
                 onChange={(v) => field('showOnCards', v)}
               />
-              <Toggle
+              <ToggleField
                 id="featured"
-                label={
+                label="Featured"
+                hint={
                   taxonomy === 'topic'
-                    ? 'Featured — show in the homepage career banner'
-                    : 'Featured'
+                    ? 'Shows this topic in the homepage career banner.'
+                    : undefined
                 }
                 checked={editing.featured}
                 onChange={(v) => field('featured', v)}
               />
               {taxonomy === 'tag' && (
                 <>
-                  <Toggle
+                  <ToggleField
                     id="showAsRail"
                     label="Show as a rail on the homepage"
+                    hint="Content tagged with this becomes a column in “New and popular”."
                     checked={editing.showAsRail}
                     onChange={(v) => field('showAsRail', v)}
                   />

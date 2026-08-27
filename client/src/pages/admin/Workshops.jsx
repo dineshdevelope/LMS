@@ -3,7 +3,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, apiError } from '../../api/client.js'
 import { downloadCsv } from '../../api/admin.js'
 import { DataTable, PageHead } from '../../components/admin/index.jsx'
-import { Button, cn, Loading, Modal, Pill, Toggle, useToast } from '../../components/ui/index.jsx'
+import {
+  Button,
+  cn,
+  Loading,
+  Modal,
+  Pill,
+  ToggleField,
+  useToast,
+} from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
 
 /**
@@ -191,11 +199,12 @@ export default function Workshops() {
                 </Pill>
                 {r.waitlisted && <Pill tone="warn">Waitlist</Pill>}
                 <span className="text-[0.78rem] text-muted">{fmt(r.registeredAt)}</span>
-                <Toggle
+                <ToggleField
                   id={`attended-${r._id}`}
                   label="Attended"
                   checked={r.attended}
                   onChange={(v) => mark.mutate({ id: r._id, body: { attended: v } })}
+                  className="gap-2"
                 />
                 <Button size="sm" variant="ghost" onClick={() => removeRegistration.mutate(r._id)}>
                   Remove
