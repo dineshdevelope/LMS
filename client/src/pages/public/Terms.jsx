@@ -6,9 +6,11 @@ import LegalPage, {
   Mail,
   Section,
 } from '../../components/public/LegalPage.jsx'
-import { business, policyTerms } from '../../data/legal.js'
+import { policyTerms } from '../../data/legal.js'
+import useBusiness from '../../hooks/useBusiness.js'
 
 export default function Terms() {
+  const business = useBusiness()
   return (
     <LegalPage
       title="Terms of Use"

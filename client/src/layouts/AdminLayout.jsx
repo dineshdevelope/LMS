@@ -1,8 +1,9 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { adminNav } from '../data/nav.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useFeatures, visibleNav } from '../context/FeatureContext.jsx'
+import { useFeatures, visibleNav } from '../context/SiteConfigContext.jsx'
 import { cn } from '../components/ui/index.jsx'
+import BrandLogo from '../components/BrandLogo.jsx'
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
@@ -14,13 +15,7 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-surface-admin">
       <header className="sticky top-0 z-50 flex h-header-admin items-center gap-6 border-b border-line-admin bg-white px-4">
         <Link to="/admin" className="flex items-center gap-2">
-          <img
-            src="/logo.png"
-            alt="Growth Scholar"
-            width={110}
-            height={70}
-            className="h-7 w-auto rounded-sm2"
-          />
+          <BrandLogo width={110} height={70} className="h-7 w-auto rounded-sm2" />
           <span className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-muted">
             Admin
           </span>

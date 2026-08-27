@@ -3,7 +3,6 @@ import { body } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { checkoutLimiter } from '../middleware/rateLimit.js'
 import { asyncHandler, HttpError } from '../middleware/error.js'
-import { env } from '../config/env.js'
 import { Course, Customer, Transaction } from '../models/index.js'
 import { send } from '../mail/index.js'
 import {
@@ -19,6 +18,7 @@ import {
   toPaise,
   verifyPaymentSignature,
 } from '../services/razorpay.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 const router = Router()
 
@@ -91,15 +91,15 @@ router.get(
       plan,
       upi: uri
         ? {
-            vpa: env.upiVpa,
-            payeeName: env.upiPayeeName,
+            vpa: cfg.upiVpa,
+            payeeName: cfg.upiPayeeName,
             intentUri: uri,
             qrDataUri: await upiQrDataUri(uri),
           }
         : null,
       // The key id is public by design — it identifies the merchant in
       // Razorpay's hosted checkout. The secret is not here and never will be.
-      gateway: gatewayLive ? { provider: 'razorpay', keyId: env.razorpay.keyId } : null,
+      gateway: gatewayLive ? { provider: 'razorpay', keyId: cfg.razorpay.keyId } : null,
       verificationWindow: VERIFICATION_WINDOW,
     })
   }),
@@ -195,7 +195,7 @@ router.post(
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
-      keyId: env.razorpay.keyId,
+      keyId: cfg.razorpay.keyId,
       transactionId: String(transaction._id),
       courseTitle: course.title,
       buyer: { name, email, phone },

@@ -69,8 +69,7 @@ describe('minting an upload', () => {
     expect(res.body.tus.endpoint).toBe('https://video.bunnycdn.com/tusupload')
 
     // The signature is exactly Bunny's TUS scheme, derived server-side.
-    const { AuthorizationSignature, AuthorizationExpire, VideoId, LibraryId } =
-      res.body.tus.headers
+    const { AuthorizationSignature, AuthorizationExpire, VideoId, LibraryId } = res.body.tus.headers
     expect(VideoId).toBe('new-guid-123')
     expect(String(LibraryId)).toBe('999999')
     expect(AuthorizationExpire).toBeGreaterThan(Date.now() / 1000)
@@ -115,7 +114,9 @@ describe('minting an upload', () => {
     const saved = env.bunnyApiKey
     env.bunnyApiKey = ''
     try {
-      const res = await agent().post(videoPath(course, firstLessonId(course))).set('Cookie', cookie)
+      const res = await agent()
+        .post(videoPath(course, firstLessonId(course)))
+        .set('Cookie', cookie)
       expect(res.status).toBe(503)
       expect(res.body.details.code).toBe('UPLOAD_UNCONFIGURED')
     } finally {

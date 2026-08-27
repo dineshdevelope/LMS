@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { api, apiError } from '../../api/client.js'
 import { Button, cn, Loading, TextField, useToast } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import CoverArt from '../../components/CoverArt.jsx'
 
 const fmt = (d) =>
   new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -146,14 +147,15 @@ export default function BlogPost() {
               ))}
             </div>
 
-            <div
-              className={cn(
-                'art-sheen relative mt-7 grid h-48 place-items-center rounded-xl2 px-6 text-center',
-                post.heroClass,
-              )}
-            >
-              <span className="text-[1.6rem] font-black text-white">{post.heroLabel}</span>
-            </div>
+            <CoverArt
+              image={post.image}
+              imageAlt={post.imageAlt}
+              gradientClass={post.heroClass}
+              label={post.heroLabel}
+              labelClass="text-[1.6rem]"
+              className="mt-7 h-48 rounded-xl2 px-6"
+              sizes="(max-width: 960px) 100vw, 720px"
+            />
 
             <div className="mt-8">
               {post.body?.map((block, i) => (
@@ -243,9 +245,15 @@ export default function BlogPost() {
                   to={`/blog/${r.slug}`}
                   className="overflow-hidden rounded-lg2 border border-line bg-white shadow-softer transition-transform duration-200 ease-gs hover:-translate-y-1"
                 >
-                  <div className={cn('grid h-24 place-items-center', r.heroClass)}>
-                    <span className="text-[0.95rem] font-black text-white">{r.heroLabel}</span>
-                  </div>
+                  <CoverArt
+                    image={r.image}
+                    imageAlt={r.imageAlt}
+                    gradientClass={r.heroClass}
+                    label={r.heroLabel}
+                    labelClass="text-[0.95rem]"
+                    className="h-24"
+                    sizes="240px"
+                  />
                   <div className="p-4">
                     <h3 className="text-[0.95rem] leading-snug">{r.title}</h3>
                     <p className="mt-2 text-[0.75rem] text-muted">

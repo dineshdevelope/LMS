@@ -1,6 +1,6 @@
 import { Resend } from 'resend'
-import { env } from '../config/env.js'
 import { renderTemplate, TEMPLATE_NAMES } from './templates.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 /**
  * The only place the Resend SDK is imported.
@@ -20,11 +20,11 @@ import { renderTemplate, TEMPLATE_NAMES } from './templates.js'
 
 let client = null
 const resend = () => {
-  if (!client) client = new Resend(env.resendApiKey)
+  if (!client) client = new Resend(cfg.resendApiKey)
   return client
 }
 
-const isConfigured = () => Boolean(env.resendApiKey && env.mailFrom)
+const isConfigured = () => Boolean(cfg.resendApiKey && cfg.mailFrom)
 
 /**
  * @param {string} template one of TEMPLATE_NAMES
@@ -62,12 +62,12 @@ export async function send(template, to, data = {}) {
 
   try {
     const { data: result, error } = await resend().emails.send({
-      from: env.mailFrom,
+      from: cfg.mailFrom,
       to,
       subject: rendered.subject,
       html: rendered.html,
       text: rendered.text,
-      replyTo: env.business.supportEmail || undefined,
+      replyTo: cfg.business.supportEmail || undefined,
     })
     if (error) {
       console.error(`[mail] Resend rejected "${template}" to ${to}:`, error.message || error)

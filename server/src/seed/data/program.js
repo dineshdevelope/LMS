@@ -4,6 +4,51 @@ export const programs = [
     title: 'Complete Growth Marketing Course',
     slug: 'complete-growth-marketing',
     eyebrow: 'Flagship Program',
+    /*
+     * The page's own headings and button labels, which used to be inline JSX in
+     * ProgramDetail.jsx. Seeded with exactly the wording that shipped, so the
+     * page is unchanged — but every line is now editable under Admin →
+     * Programs → Page copy.
+     */
+    sectionCopy: [
+      {
+        key: 'outcomes',
+        eyebrow: 'During & after the program',
+        heading: 'What you build, learn, and leave with',
+        subhead: 'Real campaigns. Real feedback. A portfolio you can defend.',
+      },
+      {
+        key: 'comparison',
+        eyebrow: 'Not a certificate factory',
+        heading: 'Not another digital marketing course. A build sprint.',
+        subhead: 'You show up. You ship. You leave with proof.',
+      },
+      {
+        key: 'curriculum',
+        eyebrow: 'Week-by-week',
+        heading: 'Curriculum built like a real growth team',
+        subhead: 'Validate → Acquire → Convert → Compound.',
+      },
+      { key: 'audience', eyebrow: 'Who it’s for', heading: 'Built for people ready to ship' },
+      { key: 'admission', eyebrow: 'Selection', heading: 'How admission works' },
+      { key: 'pricing', eyebrow: 'Investment' },
+      { key: 'testimonials', heading: 'Learner stories' },
+      { key: 'faqs', heading: 'Frequently asked questions' },
+      {
+        key: 'cta',
+        heading: 'Stop watching growth. Start shipping it.',
+        subhead: '12 weeks. Real campaigns. One portfolio that proves you can grow.',
+      },
+    ],
+    ctas: [
+      { key: 'heroApply', label: 'Apply Now', to: '/signup' },
+      { key: 'heroCurriculum', label: 'See Curriculum', to: '#curriculum' },
+      { key: 'pricingApply', label: 'Apply for Cohort', to: '/signup' },
+      { key: 'pricingTalk', label: 'Talk to the Team', to: '/?mentor=1' },
+      { key: 'finalApply', label: 'Apply Now', to: '/signup' },
+      { key: 'finalSecondary', label: 'Or start with SEO Mastery', to: '/courses/seo-mastery' },
+    ],
+    phaseLabels: ['During the Program', 'After the Program'],
     description:
       'This is where aspiring marketers become operators. Learn SEO, ads, copy, funnels, and affiliate — then ship real campaigns in 12 weeks.',
     weeks: 12,

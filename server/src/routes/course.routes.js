@@ -24,7 +24,7 @@ const SORTS = {
  * that "paid" is pre-selected when the URL carries no facet at all.
  */
 export function buildCourseQuery(params) {
-  const { price, type, topic, lang, rating, duration, q } = params
+  const { price, type, topic, lang, rating, duration, q, category, tag } = params
   /**
    * Draft and Hidden courses never reach the public catalogue. Task 13 moves any
    * course whose lessons have no video attached to Draft — a catalogue where
@@ -32,7 +32,9 @@ export function buildCourseQuery(params) {
    * and until this filter existed the status field was decorative.
    */
   const filter = { status: 'Published', visibility: 'Public' }
-  const hasFacet = Boolean(price || type || topic || lang)
+  // `category` and `tag` count as facets too, or arriving at /courses?tag=x
+  // would silently add the legacy "paid only" default on top of the tag.
+  const hasFacet = Boolean(price || type || topic || lang || category || tag)
 
   const prices = list(price)
   if (prices.length) filter.price = { $in: prices }
@@ -46,6 +48,12 @@ export function buildCourseQuery(params) {
 
   const langs = list(lang)
   if (langs.length) filter.languages = { $in: langs }
+
+  const categories = list(category)
+  if (categories.length) filter.categories = { $in: categories }
+
+  const tags = list(tag)
+  if (tags.length) filter.tags = { $in: tags }
 
   const ratings = list(rating)
     .map(Number)

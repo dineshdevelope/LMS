@@ -7,6 +7,10 @@
  * connectDb(), so a refused run never opens a connection, let alone deletes.
  */
 import { env } from '../config/env.js'
+// Shared with config/db.js so the boot log and the seeder redact identically.
+// Imported as well as re-exported: `assertDestructiveAllowed` below calls it.
+import { describeTarget } from '../utils/dbTarget.js'
+export { describeTarget }
 
 /** Deliberately long and awkward: nobody types this by muscle memory. */
 export const OVERRIDE_FLAG = '--i-know-what-im-doing'
@@ -21,15 +25,6 @@ export const isProduction = () => process.env.NODE_ENV === 'production'
  * so the refusal message can say what it was about to destroy without leaking
  * the password out of MONGO_URI into CI logs.
  */
-export function describeTarget(uri = env.mongoUri) {
-  if (!uri) return 'an unknown database (MONGO_URI is not set)'
-  const masked = uri.replace(/\/\/[^/@]*@/, '//<credentials>@')
-  const match = /^[^:]+:\/\/([^/?]+)(?:\/([^/?]*))?/.exec(masked)
-  if (!match) return 'an unrecognised MONGO_URI'
-  const host = match[1].replace(/^<credentials>@/, '')
-  const db = match[2] || '(default database)'
-  return `database "${db}" on ${host}`
-}
 
 /**
  * Refuses destructive work against a production database unless the operator

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { useFeatures } from '../../context/FeatureContext.jsx'
+import { useFeatures } from '../../context/SiteConfigContext.jsx'
 import { apiError } from '../../api/client.js'
 import {
   Button,

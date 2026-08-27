@@ -17,6 +17,7 @@ import {
 } from '../../components/ui/index.jsx'
 import { DataTable, TypeCard } from '../../components/admin/index.jsx'
 import VideoUploader, { VideoStatusChip } from '../../components/admin/VideoUploader.jsx'
+import TermPicker from '../../components/admin/TermPicker.jsx'
 
 const LESSON_TYPES = [
   'Video',
@@ -49,6 +50,12 @@ export function CourseInformation() {
   const save = useSaveTab('settings')
   const toast = useToast()
   const [drm, setDrm] = useState(!!course.drmEnabled)
+  // Taxonomy lives outside the FormData because chips are not form controls.
+  const [topic, setTopic] = useState(course.topic || '')
+  const [categories, setCategories] = useState(course.categories || [])
+  const [tags, setTags] = useState(course.tags || [])
+  // Controlled so the preview below the field updates as it is typed.
+  const [image, setImage] = useState(course.image || '')
 
   const onSubmit = (e) => {
     e.preventDefault()
@@ -60,6 +67,10 @@ export function CourseInformation() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
+        topic,
+        categories,
+        tags,
+        image,
         drmEnabled: drm,
       },
       { onSuccess: () => toast.show('Saved ✓'), onError: (err) => toast.show(apiError(err)) },
@@ -86,20 +97,26 @@ export function CourseInformation() {
               defaultValue={course.summary || ''}
               rows={3}
             />
-            <SelectField
-              name="topic"
+            <TermPicker
+              taxonomy="topic"
               label="Topic"
-              defaultValue={course.topic}
-              options={[
-                'SEO',
-                'Social Advertising',
-                'PPC',
-                'Copywriting',
-                'Affiliate Marketing',
-                'Funnel',
-                'Email',
-                'Analytics',
-              ]}
+              single
+              value={topic}
+              onChange={setTopic}
+              hint="The catalogue's primary filter. Managed under Taxonomy."
+            />
+            <TermPicker
+              taxonomy="category"
+              label="Categories"
+              value={categories}
+              onChange={setCategories}
+            />
+            <TermPicker
+              taxonomy="tag"
+              label="Tags"
+              value={tags}
+              onChange={setTags}
+              hint="★ marks a tag that publishes this course to a homepage rail."
             />
             <TextField
               name="languages"
@@ -111,6 +128,47 @@ export function CourseInformation() {
               name="durationLabel"
               label="Duration label"
               defaultValue={course.durationLabel || ''}
+            />
+            {/*
+              Optional. The design ships with a coloured block and the title
+              drawn over it; an image replaces that block wherever the course
+              appears. A URL that fails to load falls back to the block rather
+              than showing a broken image on a sales page.
+            */}
+            <TextField
+              name="image"
+              label="Cover image URL"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              hint="1200 × 675 (16:9) works everywhere. Leave blank to keep the colour block."
+            />
+            {image && (
+              <div className="flex items-start gap-3">
+                <img
+                  src={image}
+                  alt=""
+                  onError={(e) => {
+                    e.currentTarget.dataset.broken = 'true'
+                  }}
+                  className="h-20 w-32 shrink-0 rounded-md2 border border-line object-cover data-[broken=true]:hidden"
+                />
+                <div className="text-[0.8rem] text-muted">
+                  <p>
+                    Preview. If nothing appears here the URL is not reachable, and the site will
+                    show the colour block instead.
+                  </p>
+                  <p className="mt-1">
+                    Catalogue cards and thumbnails crop to a shorter band, so keep the subject
+                    centred and away from the edges.
+                  </p>
+                </div>
+              </div>
+            )}
+            <TextField
+              name="imageAlt"
+              label="Image description"
+              defaultValue={course.imageAlt || ''}
+              hint="Read aloud by screen readers, and shown if the image fails."
             />
           </div>
         </Panel>
@@ -448,6 +506,10 @@ export function CoursePricing() {
   const [step, setStep] = useState(1)
   const [kind, setKind] = useState('one-time')
   const [plans, setPlans] = useState(course.pricingPlans || [])
+  // The paid/free flag. The tab saved `amount` but never this, so a course
+  // could show ₹0 and still be classified paid — invisible on the homepage's
+  // Free Courses tab. The server reconciles the two either way.
+  const [priceKind, setPriceKind] = useState(course.price || 'paid')
 
   const addPlan = (e) => {
     e.preventDefault()
@@ -479,7 +541,8 @@ export function CoursePricing() {
                 save.mutate(
                   {
                     pricingPlans: plans,
-                    amount: plans[0]?.price ?? course.amount,
+                    price: priceKind,
+                    amount: priceKind === 'free' ? 0 : (plans[0]?.price ?? course.amount),
                     strikeAmount: plans[0]?.compareAtPrice,
                   },
                   { onSuccess: () => toast.show('Pricing saved ✓') },
@@ -490,6 +553,19 @@ export function CoursePricing() {
             </Button>
           }
         >
+          <div className="mb-4">
+            <SelectField
+              label="This course is"
+              value={priceKind}
+              onChange={(e) => setPriceKind(e.target.value)}
+              options={[
+                { value: 'paid', label: 'Paid' },
+                { value: 'free', label: 'Free' },
+              ]}
+              hint="Drives the Free / Paid tabs on the homepage and the catalogue filter."
+            />
+          </div>
+
           {plans.length === 0 ? (
             <EmptyState
               icon="₹"

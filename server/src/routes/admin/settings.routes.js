@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { asyncHandler, HttpError } from '../../middleware/error.js'
 import { Setting } from '../../models/index.js'
+import { invalidateSiteConfig } from '../../services/siteConfig.js'
 
 const router = Router()
 
@@ -20,6 +21,9 @@ for (const tab of TABS) {
       const setting = await Setting.getSingleton()
       setting[tab] = { ...setting[tab].toObject(), ...req.body }
       await setting.save()
+      // These fields are served to every visitor via GET /api/config, so the
+      // cached copy has to go the moment one of them changes.
+      invalidateSiteConfig()
       res.json(setting)
     }),
   )

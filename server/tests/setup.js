@@ -58,6 +58,23 @@ beforeAll(async () => {
 beforeEach(async () => {
   const collections = await mongoose.connection.db.collections()
   await Promise.all(collections.map((c) => c.deleteMany({})))
+
+  /**
+   * The settings and taxonomy caches are process state, not database state, so
+   * wiping the collections leaves them holding rows that no longer exist. In
+   * production they are invalidated by the admin write that caused the change;
+   * a test that seeds a document directly has no such write, and would other-
+   * wise be served a previous test's payload from GET /api/config.
+   *
+   * Imported here rather than at the top of the file because the module graph
+   * must not load before the environment above is set.
+   */
+  const [{ invalidateSiteConfig }, { invalidateRuntimeConfig }] = await Promise.all([
+    import('../src/services/siteConfig.js'),
+    import('../src/services/runtimeConfig.js'),
+  ])
+  invalidateSiteConfig()
+  invalidateRuntimeConfig()
 })
 
 afterAll(async () => {

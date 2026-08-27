@@ -3,11 +3,11 @@ import express from 'express'
 import crypto from 'node:crypto'
 import { asyncHandler } from '../middleware/error.js'
 import { captureMessage } from '../config/observability.js'
-import { env } from '../config/env.js'
 import { isWebhookConfigured, verifyWebhookSignature } from '../services/razorpay.js'
 import { fulfilGatewayPayment } from '../services/fulfilment.js'
 import { Course } from '../models/index.js'
 import { getVideo, isBunnyManagementConfigured, mapBunnyStatus } from '../services/bunnyApi.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 const router = Router()
 
@@ -142,11 +142,11 @@ router.post(
   '/bunny',
   express.json({ limit: '100kb' }),
   asyncHandler(async (req, res) => {
-    if (!env.bunnyWebhookToken) {
+    if (!cfg.bunnyWebhookToken) {
       return res.status(503).json({ error: 'Webhook is not configured' })
     }
     const supplied = String(req.query.token || '')
-    const expected = env.bunnyWebhookToken
+    const expected = cfg.bunnyWebhookToken
     const match =
       supplied.length === expected.length &&
       crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))
@@ -154,7 +154,7 @@ router.post(
 
     const { VideoLibraryId, VideoGuid, Status } = req.body || {}
     if (!VideoGuid) return res.status(400).json({ error: 'Malformed payload' })
-    if (String(VideoLibraryId) !== String(env.bunnyLibraryId)) {
+    if (String(VideoLibraryId) !== String(cfg.bunnyLibraryId)) {
       // A different library's events are misconfiguration, not an attack.
       console.warn(`[bunny] webhook for foreign library ${VideoLibraryId} — ignoring`)
       return res.json({ ok: true })

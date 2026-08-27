@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { business, legalNav } from '../../data/legal.js'
+import { legalNav } from '../../data/legal.js'
+import useBusiness from '../../hooks/useBusiness.js'
 import { cn } from '../ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
 
@@ -84,12 +85,11 @@ function PolicyRail() {
   )
 }
 
-export default function LegalPage({
-  title,
-  intro,
-  updated = business.policyLastUpdated,
-  children,
-}) {
+export default function LegalPage({ title, intro, updated, children }) {
+  // Not a default parameter: the brand name and support details come from admin
+  // settings now, which a hook has to resolve inside the component.
+  const business = useBusiness()
+  const lastUpdated = updated || business.policyLastUpdated
   useDocumentTitle(`${title} | ${business.brandName}`)
 
   return (
@@ -107,7 +107,7 @@ export default function LegalPage({
           <h1 className="text-[clamp(1.5rem,3vw,2.1rem)]">{title}</h1>
           {intro && <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">{intro}</p>}
           <p className="mt-4 text-[0.78rem] text-muted">
-            Last updated: {updated} · Applies to {business.brandName} (
+            Last updated: {lastUpdated} · Applies to {business.brandName} (
             <Field value={business.legalName} label="registered legal entity name" />)
           </p>
         </header>

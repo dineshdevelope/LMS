@@ -66,6 +66,11 @@ router.post(
     if (!user || !(await user.checkPassword(req.body.password))) {
       throw new HttpError(401, 'Email or password is incorrect')
     }
+    // Checked after the password, so a wrong password on a suspended account
+    // still answers "incorrect" rather than confirming the address exists.
+    if (user.suspendedAt) {
+      throw new HttpError(403, 'This account has been suspended. Contact support.')
+    }
     setAuthCookie(res, signToken(user))
     res.json({ user: publicUser(user) })
   }),

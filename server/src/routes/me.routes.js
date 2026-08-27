@@ -2,7 +2,6 @@ import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
 import { requireFeature } from '../middleware/features.js'
 import { asyncHandler } from '../middleware/error.js'
-import { env } from '../config/env.js'
 import {
   Enrollment,
   Certificate,
@@ -12,6 +11,7 @@ import {
   LiveClass,
   Booking,
 } from '../models/index.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 const router = Router()
 router.use(requireAuth)
@@ -48,7 +48,7 @@ router.get(
     // Seeds and the streak are only meaningful once something awards them.
     // While gamification is off they are left out of the payload entirely
     // rather than sent as a zero the dashboard would have to render.
-    const gamification = env.features.gamification
+    const gamification = cfg.features.gamification
       ? { streakDays: req.user.streakDays, seeds: req.user.seeds }
       : {}
 

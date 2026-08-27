@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { Button, cn, ErrorNote, Loading, TextField } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
 import RazorpayButton from './RazorpayButton.jsx'
+import CoverArt from '../../components/CoverArt.jsx'
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
 
@@ -194,16 +195,15 @@ export default function Checkout() {
 
   const summary = (
     <section className="rounded-xl2 border border-line bg-white p-6 shadow-soft mx-560:p-5">
-      <div
-        className={cn(
-          'art-sheen relative mb-4 grid h-24 place-items-center rounded-lg2 text-center',
-          course.thumbClass,
-        )}
-      >
-        <span className="whitespace-pre-line px-3 text-[1rem] font-black leading-tight text-white">
-          {course.mediaLabel || course.title}
-        </span>
-      </div>
+      <CoverArt
+        image={course.image}
+        imageAlt={course.imageAlt}
+        gradientClass={course.thumbClass}
+        label={course.mediaLabel || course.title}
+        labelClass="text-[1rem] px-3"
+        className="mb-4 h-24 rounded-lg2"
+        sizes="360px"
+      />
       <h2 className="text-[1.05rem]">{course.title}</h2>
       <div className="mt-1 flex flex-wrap items-baseline gap-2">
         <span className="text-[1.6rem] font-black text-brand-deep">{inr(plan.amount)}</span>

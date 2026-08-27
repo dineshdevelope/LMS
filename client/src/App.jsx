@@ -9,7 +9,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { SideNavLayout } from './components/admin/index.jsx'
 import { emailSideNav, funnelsSideNav, gamificationSideNav, liveSideNav } from './data/nav.js'
-import { useFeatures } from './context/FeatureContext.jsx'
+import { useFeatures } from './context/SiteConfigContext.jsx'
 
 /* --------------------------------- public --------------------------------- */
 import Home from './pages/public/Home.jsx'
@@ -89,6 +89,12 @@ import {
 } from './pages/admin/gamification.jsx'
 import AdminCommunity from './pages/admin/Community.jsx'
 import AdminSettings from './pages/admin/Settings.jsx'
+import AdminTaxonomy from './pages/admin/Taxonomy.jsx'
+import AdminPrograms from './pages/admin/Programs.jsx'
+import AdminLeads from './pages/admin/Leads.jsx'
+import AdminWorkshops from './pages/admin/Workshops.jsx'
+import AdminUsers from './pages/admin/Users.jsx'
+import AdminIntegrations from './pages/admin/Integrations.jsx'
 
 /**
  * The static site used .html URLs. Anything already bookmarked or linked from
@@ -346,6 +352,12 @@ export default function App() {
 
             <Route path="community" element={<AdminCommunity />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="taxonomy" element={<AdminTaxonomy />} />
+            <Route path="programs" element={<AdminPrograms />} />
+            <Route path="leads" element={<AdminLeads />} />
+            <Route path="workshops" element={<AdminWorkshops />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="integrations" element={<AdminIntegrations />} />
           </Route>
         </Routes>
       </RouteBoundary>

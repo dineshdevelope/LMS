@@ -25,6 +25,15 @@ function WorkshopCard({ workshop, onRegister, registered }) {
           'art-sheen relative grid h-36 place-items-center px-4 text-center',
           workshop.bannerClass,
         )}
+        style={
+          workshop.image
+            ? {
+                backgroundImage: `linear-gradient(rgba(6,40,37,0.55), rgba(6,40,37,0.55)), url(${workshop.image})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : undefined
+        }
       >
         <div>
           <p className="text-[0.72rem] font-semibold uppercase tracking-wider text-white/80">

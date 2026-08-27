@@ -10,6 +10,16 @@ const workshopRegistrationSchema = new mongoose.Schema(
     },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     guest: { name: String, email: String, phone: String },
+
+    /*
+     * Registrations were write-only too: nobody running a workshop could see
+     * who had signed up, let alone mark who turned up.
+     */
+    attended: { type: Boolean, default: false, index: true },
+    /** Set when capacity was already full — a waitlist rather than a refusal. */
+    waitlisted: { type: Boolean, default: false, index: true },
+    cancelledAt: Date,
+    note: String,
   },
   { timestamps: true },
 )

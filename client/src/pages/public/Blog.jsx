@@ -4,17 +4,15 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
 import { Button, cn, EmptyState, Loading } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import { useTerms } from '../../context/SiteConfigContext.jsx'
+import CoverArt from '../../components/CoverArt.jsx'
 
-const CATEGORIES = [
-  'Latest Articles',
-  'SEO',
-  'Paid Media',
-  'Copywriting',
-  'Funnels',
-  'Affiliate',
-  'Career',
-  'Growth Strategy',
-]
+/**
+ * "Latest Articles" is the unfiltered view rather than a category, so it stays
+ * here as the leading entry; everything after it comes from the Term registry
+ * and is editable in admin.
+ */
+const ALL_POSTS = 'Latest Articles'
 const ROTATE_MS = 8000
 
 const fmt = (d) =>
@@ -22,15 +20,16 @@ const fmt = (d) =>
 
 export default function Blog() {
   useDocumentTitle('Blog | Growth Scholar')
-  const [category, setCategory] = useState('Latest Articles')
+  const [category, setCategory] = useState(ALL_POSTS)
   const [slide, setSlide] = useState(0)
+  const categories = [ALL_POSTS, ...useTerms('blog-category', 'filters').map((t) => t.name)]
 
   const { data, isPending } = useQuery({
     queryKey: ['blog', category],
     queryFn: async () =>
       (
         await api.get('/blog', {
-          params: { category: category === 'Latest Articles' ? 'latest' : category },
+          params: { category: category === ALL_POSTS ? 'latest' : category },
         })
       ).data,
   })
@@ -64,16 +63,15 @@ export default function Blog() {
         {current && (
           <section className="relative mb-12 overflow-hidden rounded-xl2 border border-line bg-white shadow-softer">
             <div className="grid grid-cols-[1fr_1.1fr] mx-960:grid-cols-1">
-              <div
-                className={cn(
-                  'art-sheen relative grid min-h-[260px] place-items-center px-6 text-center',
-                  current.heroClass,
-                )}
-              >
-                <span className="text-[1.6rem] font-black leading-tight text-white">
-                  {current.heroLabel}
-                </span>
-              </div>
+              <CoverArt
+                image={current.image}
+                imageAlt={current.imageAlt}
+                gradientClass={current.heroClass}
+                label={current.heroLabel}
+                labelClass="text-[1.6rem]"
+                className="min-h-[260px] px-6"
+                sizes="(max-width: 960px) 100vw, 50vw"
+              />
               <div className="flex flex-col justify-center gap-3 p-8">
                 <p className="flex flex-wrap items-center gap-2 text-[0.78rem] text-muted">
                   <span className="rounded-full bg-accent-soft px-2.5 py-1 font-semibold text-brand">
@@ -128,7 +126,7 @@ export default function Blog() {
           <aside>
             <h2 className="mb-3 text-[1rem]">Discover blogs by category</h2>
             <nav className="flex flex-col gap-1 mx-960:flex-row mx-960:flex-wrap">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <button
                   key={c}
                   type="button"
@@ -163,16 +161,15 @@ export default function Blog() {
                     className="overflow-hidden rounded-lg2 border border-line bg-white shadow-softer transition-transform duration-200 ease-gs hover:-translate-y-1"
                   >
                     <Link to={`/blog/${post.slug}`}>
-                      <div
-                        className={cn(
-                          'art-sheen relative grid h-32 place-items-center px-4 text-center',
-                          post.heroClass,
-                        )}
-                      >
-                        <span className="text-[1.05rem] font-black text-white">
-                          {post.heroLabel}
-                        </span>
-                      </div>
+                      <CoverArt
+                        image={post.image}
+                        imageAlt={post.imageAlt}
+                        gradientClass={post.heroClass}
+                        label={post.heroLabel}
+                        labelClass="text-[1.05rem]"
+                        className="h-32 px-4"
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                      />
                     </Link>
                     <div className="p-4">
                       <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[0.7rem] font-semibold text-brand">

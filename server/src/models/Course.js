@@ -124,6 +124,13 @@ const courseSchema = new mongoose.Schema(
     // catalog filter facets — these mirror the data-* attributes on the old cards
     topic: { type: String, index: true },
     languages: [String],
+    /*
+     * Names, not ids, and governed by the Term registry — see models/Term.js.
+     * `topic` stays the catalogue's primary facet because its URL contract is
+     * public; categories and tags are the editable classification layered on top.
+     */
+    categories: { type: [String], index: true, default: [] },
+    tags: { type: [String], index: true, default: [] },
     price: { type: String, enum: ['paid', 'free'], default: 'paid', index: true },
     type: { type: String, enum: ['self', 'combo', 'starter'], default: 'self', index: true },
     rating: { type: Number, default: 0 },
@@ -135,6 +142,14 @@ const courseSchema = new mongoose.Schema(
     enrolledCount: { type: Number, default: 0 },
     enrolledLabel: String,
     // presentation
+    /**
+     * Optional cover image. The design ships with a coloured gradient
+     * (`thumbClass`) and the title drawn over it, carried over from the static
+     * site — that stays the fallback, so leaving this empty changes nothing and
+     * a broken URL degrades to the gradient rather than a broken-image icon.
+     */
+    image: String,
+    imageAlt: String,
     thumbClass: { type: String, default: 'media-seo' },
     mediaLabel: String,
     kind: String,

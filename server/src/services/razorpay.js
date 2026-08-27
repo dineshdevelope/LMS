@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import Razorpay from 'razorpay'
-import { env } from '../config/env.js'
 import { Counter } from '../models/index.js'
+import { cfg } from './runtimeConfig.js'
 
 /**
  * Razorpay — the only place the SDK and its signing rules live.
@@ -14,17 +14,17 @@ import { Counter } from '../models/index.js'
 
 let client = null
 
-export const isRazorpayConfigured = () => Boolean(env.razorpay.keyId && env.razorpay.keySecret)
+export const isRazorpayConfigured = () => Boolean(cfg.razorpay.keyId && cfg.razorpay.keySecret)
 
 /** Payments can be live while the webhook secret is missing — check separately. */
-export const isWebhookConfigured = () => Boolean(env.razorpay.webhookSecret)
+export const isWebhookConfigured = () => Boolean(cfg.razorpay.webhookSecret)
 
 export function razorpay() {
   if (!isRazorpayConfigured()) {
     throw new Error('Razorpay is not configured (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET)')
   }
   if (!client) {
-    client = new Razorpay({ key_id: env.razorpay.keyId, key_secret: env.razorpay.keySecret })
+    client = new Razorpay({ key_id: cfg.razorpay.keyId, key_secret: cfg.razorpay.keySecret })
   }
   return client
 }
@@ -59,7 +59,7 @@ function safeEqual(a, b) {
 export function verifyWebhookSignature(rawBody, signature) {
   if (!isWebhookConfigured() || !signature) return false
   const expected = crypto
-    .createHmac('sha256', env.razorpay.webhookSecret)
+    .createHmac('sha256', cfg.razorpay.webhookSecret)
     .update(rawBody)
     .digest('hex')
   return safeEqual(expected, signature)
@@ -75,7 +75,7 @@ export function verifyWebhookSignature(rawBody, signature) {
 export function verifyPaymentSignature({ orderId, paymentId, signature }) {
   if (!isRazorpayConfigured() || !signature) return false
   const expected = crypto
-    .createHmac('sha256', env.razorpay.keySecret)
+    .createHmac('sha256', cfg.razorpay.keySecret)
     .update(`${orderId}|${paymentId}`)
     .digest('hex')
   return safeEqual(expected, signature)
@@ -90,5 +90,5 @@ export function verifyPaymentSignature({ orderId, paymentId, signature }) {
  */
 export async function nextInvoiceNo(now = new Date()) {
   const seq = await Counter.next('invoice')
-  return `${env.invoicePrefix}-${now.getFullYear()}-${String(seq).padStart(4, '0')}`
+  return `${cfg.invoicePrefix}-${now.getFullYear()}-${String(seq).padStart(4, '0')}`
 }

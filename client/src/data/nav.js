@@ -1,6 +1,11 @@
 /**
  * Navigation trees lifted from the original markup so every layout renders
  * from data rather than repeating the same JSX on 54 pages.
+ *
+ * `menuKey` names the admin settings toggle that governs an entry, and
+ * `termsFrom` marks a submenu whose links are generated from the taxonomy
+ * rather than listed here. Both are resolved by hooks/useSiteNav.js — this file
+ * stays a plain data module with no imports.
  */
 
 /* --------------------------------- public -------------------------------- */
@@ -12,23 +17,18 @@ export const primaryNav = [
       { label: 'Complete Growth Marketing', to: '/programs/complete-growth-marketing' },
     ],
   },
-  { label: 'Workshops', to: '/workshops' },
+  { label: 'Workshops', to: '/workshops', menuKey: 'showWorkshops' },
   {
     label: 'Courses',
-    menu: [
-      { label: 'Marketing', to: '/courses/category' },
-      { label: 'SEO', to: '/courses/category?topic=SEO' },
-      { label: 'Social Advertising', to: '/courses/category?topic=Social%20Advertising' },
-      { label: 'PPC', to: '/courses/category?topic=PPC' },
-      { label: 'Copywriting', to: '/courses/category?topic=Copywriting' },
-      { label: 'Affiliate', to: '/courses/category?topic=Affiliate%20Marketing' },
-      { label: 'Funnels', to: '/courses/category?topic=Funnel' },
-      { label: 'Email', to: '/courses/category?topic=Email' },
-      { label: 'Analytics', to: '/courses/category?topic=Analytics' },
-    ],
+    menuKey: 'showCourses',
+    // The nine topic links that used to be hardcoded here now come from the
+    // course topics an operator has flagged "show in menu".
+    termsFrom: 'topic',
+    menu: [{ label: 'Marketing', to: '/courses/category' }],
   },
   {
     label: 'Practice',
+    menuKey: 'showPractice',
     menu: [
       { label: 'Practice Hub', to: '/community' },
       { label: 'Campaign Challenges', to: '/community/challenge-submission' },
@@ -39,7 +39,7 @@ export const primaryNav = [
     label: 'Resources',
     menu: [
       { label: 'Our Story', to: '/#story' },
-      { label: 'Blog', to: '/blog' },
+      { label: 'Blog', to: '/blog', menuKey: 'showBlog' },
       { label: 'FAQs', to: '#' },
       { label: 'Free Resources', to: '#' },
     ],
@@ -47,11 +47,11 @@ export const primaryNav = [
 ]
 
 export const mobileNav = [
-  { label: 'Workshops', to: '/workshops' },
+  { label: 'Workshops', to: '/workshops', menuKey: 'showWorkshops' },
   { label: 'LIVE Classes', to: '/programs/complete-growth-marketing' },
-  { label: 'Courses', to: '/courses/category' },
-  { label: 'Practice', to: '/community' },
-  { label: 'Resources', to: '/blog' },
+  { label: 'Courses', to: '/courses/category', menuKey: 'showCourses' },
+  { label: 'Practice', to: '/community', menuKey: 'showPractice' },
+  { label: 'Resources', to: '/blog', menuKey: 'showBlog' },
 ]
 
 export const footerColumns = [
@@ -65,17 +65,12 @@ export const footerColumns = [
   },
   {
     title: 'Courses',
-    links: [
-      { label: 'Marketing', to: '/courses/category' },
-      { label: 'SEO', to: '/courses/category?topic=SEO' },
-      { label: 'Social Advertising', to: '/courses/category?topic=Social%20Advertising' },
-      { label: 'PPC', to: '/courses/category?topic=PPC' },
-      { label: 'Copywriting', to: '/courses/category?topic=Copywriting' },
-      { label: 'Affiliate', to: '/courses/category?topic=Affiliate%20Marketing' },
-      { label: 'Funnels', to: '/courses/category?topic=Funnel' },
-      { label: 'Email', to: '/courses/category?topic=Email' },
-      { label: 'Analytics', to: '/courses/category?topic=Analytics' },
-    ],
+    menuKey: 'showCourses',
+    // Generated from the topics flagged "show in menu" — these were nine
+    // hardcoded links that a renamed topic would have left pointing at a facet
+    // no course carries any more.
+    termsFrom: 'topic',
+    links: [{ label: 'Marketing', to: '/courses/category' }],
   },
   {
     title: 'Practice & Community',
@@ -129,7 +124,7 @@ export const studentNav = [
   { icon: '🎯', label: 'Practice', to: '/student/practice', count: 4 },
   { icon: '🎓', label: 'Certificates', to: '/student/certificates' },
   // Seeds, streak, badges and rank — every tile on the page is gamification,
-  // so the whole entry travels with the flag. See FeatureContext.
+  // so the whole entry travels with the flag. See SiteConfigContext.
   { icon: '🌱', label: 'Achievements', to: '/student/achievements', feature: 'gamification' },
   { icon: '👤', label: 'Profile', to: '/student/profile' },
   { icon: '💬', label: 'Community', to: '/community', count: 3 },
@@ -156,18 +151,24 @@ export const communityNav = [
 /**
  * `feature: '…'` marks an entry as belonging to a flagged module: it renders
  * only while GET /api/config reports that flag on. Filter with visibleNav()
- * from context/FeatureContext.jsx — never read these arrays raw in a layout.
+ * from context/SiteConfigContext.jsx — never read these arrays raw in a layout.
  */
 export const adminNav = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Courses', to: '/admin/courses' },
+  { label: 'Programs', to: '/admin/programs' },
+  { label: 'Workshops', to: '/admin/workshops' },
   { label: 'Marketing Funnels', to: '/admin/funnels', feature: 'funnels' },
   { label: 'Email', to: '/admin/email/broadcasts', feature: 'email' },
   { label: 'Communities', to: '/admin/community' },
   { label: 'Gamification', to: '/admin/gamification/points', feature: 'gamification' },
+  { label: 'Leads', to: '/admin/leads' },
   { label: 'Customers', to: '/admin/customers' },
+  { label: 'Users', to: '/admin/users' },
   { label: 'Sales', to: '/admin/transactions' },
+  { label: 'Taxonomy', to: '/admin/taxonomy' },
   { label: 'Site', to: '/admin/settings' },
+  { label: 'Integrations', to: '/admin/integrations' },
   { label: 'Live', to: '/admin/live/calendar', dot: true },
 ]
 
@@ -215,24 +216,18 @@ export const gamificationSideNav = [
 ]
 
 /* --------------------------- catalog filter data -------------------------- */
-export const filterGroups = [
-  {
-    key: 'topic',
-    label: 'Topic',
-    options: [
-      'SEO',
-      'Social Advertising',
-      'PPC',
-      'Copywriting',
-      'Affiliate Marketing',
-      'Funnel',
-    ].map((v) => ({ value: v, label: v })),
-  },
-  {
-    key: 'lang',
-    label: 'Language',
-    options: ['Tamil', 'English', 'Hindi'].map((v) => ({ value: v, label: v })),
-  },
+/**
+ * The facets that are not taxonomy terms.
+ *
+ * Topic, category, tag and language used to be hardcoded here too; they now
+ * come from the Term registry via GET /api/config, so an operator can rename,
+ * reorder or hide one without a deploy. See hooks/useFilterGroups.js, which
+ * assembles these with the taxonomy-backed groups into the sidebar.
+ *
+ * What is left is a schema enum (price, course type) or a computed range
+ * (rating, duration) rather than a term. Making those configurable is TAX-6.
+ */
+export const staticFilterGroups = [
   {
     key: 'rating',
     label: 'Rating',

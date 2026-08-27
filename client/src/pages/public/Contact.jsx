@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import LegalPage, { Bullets, Field, Mail, Section } from '../../components/public/LegalPage.jsx'
-import { business } from '../../data/legal.js'
+import useBusiness from '../../hooks/useBusiness.js'
 
 function DetailRow({ label, children }) {
   return (
@@ -14,6 +14,7 @@ function DetailRow({ label, children }) {
 }
 
 export default function Contact() {
+  const business = useBusiness()
   return (
     <LegalPage
       title="Contact Us"

@@ -6,7 +6,7 @@ import { cn, EmptyState, Loading } from '../../components/ui/index.jsx'
 import { Composer, LeaderboardRail, PostCard } from '../../components/community/index.jsx'
 import { leaderboardRail } from '../../data/communityContent.js'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
-import { useFeatures } from '../../context/FeatureContext.jsx'
+import { useFeatures } from '../../context/SiteConfigContext.jsx'
 
 const TABS = [
   { id: 'feed', label: 'Feed' },

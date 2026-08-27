@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { cn } from '../ui/index.jsx'
+import CoverArt from '../CoverArt.jsx'
 
 export function PageHead({ title, sub, action }) {
   return (
@@ -42,11 +43,15 @@ export function CourseProgressCard({ enrollment }) {
       data-st-course={course.title}
       className="overflow-hidden rounded-lg2 border border-line bg-white shadow-tiny transition-transform duration-200 ease-gs hover:-translate-y-1"
     >
-      <div className={cn('grid h-24 place-items-center px-3 text-center', course.thumbClass)}>
-        <span className="whitespace-pre-line text-[0.95rem] font-black leading-tight text-white">
-          {course.mediaLabel || course.title}
-        </span>
-      </div>
+      <CoverArt
+        image={course.image}
+        imageAlt={course.imageAlt}
+        gradientClass={course.thumbClass}
+        label={course.mediaLabel || course.title}
+        labelClass="text-[0.95rem]"
+        className="h-24 px-3"
+        sizes="280px"
+      />
       <div className="p-4">
         <p className="text-[0.72rem] font-semibold uppercase tracking-wide text-accent-mid">
           {course.kind}

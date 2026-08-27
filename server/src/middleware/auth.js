@@ -43,6 +43,11 @@ export async function attachUser(req, _res, next) {
       return next()
     }
 
+    // A suspension has to bite on the next request, not at the next sign-in:
+    // the cookie lasts seven days, so checking only at login would leave a
+    // suspended account fully active for the rest of the week.
+    if (user?.suspendedAt) return next()
+
     // `req` is this request's own object and nothing else writes `req.user`;
     // the rule cannot see that a per-request object has no concurrent writer.
     // eslint-disable-next-line require-atomic-updates

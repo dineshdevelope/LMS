@@ -5,6 +5,7 @@ import { api } from '../api/client.js'
 import { communityNav } from '../data/nav.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { cn } from '../components/ui/index.jsx'
+import BrandLogo from '../components/BrandLogo.jsx'
 
 export default function CommunityLayout() {
   const { user, isAdmin } = useAuth()
@@ -31,13 +32,7 @@ export default function CommunityLayout() {
     <div className="min-h-screen bg-surface-community">
       <header className="fixed inset-x-0 top-0 z-50 flex h-header-community items-center gap-6 border-b border-line bg-white px-4">
         <Link to="/" aria-label="Growth Scholar home">
-          <img
-            src="/logo.png"
-            alt="Growth Scholar"
-            width={120}
-            height={75}
-            className="h-8 w-auto rounded-sm2"
-          />
+          <BrandLogo width={120} height={75} className="h-8 w-auto rounded-sm2" />
         </Link>
 
         <nav className="flex gap-5 mx-760:hidden" aria-label="Primary">

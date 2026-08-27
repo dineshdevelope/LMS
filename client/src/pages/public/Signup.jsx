@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { apiError, apiFieldErrors } from '../../api/client.js'
 import { Button, ErrorNote, SelectField, TextField } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import BrandLogo from '../../components/BrandLogo.jsx'
 
 export default function Signup() {
   useDocumentTitle('Create your account | Growth Scholar')
@@ -33,13 +34,7 @@ export default function Signup() {
   return (
     <div className="grid min-h-[calc(100vh-76px)] place-items-center px-5 py-16">
       <div className="w-full max-w-md rounded-xl2 border border-line bg-white p-8 shadow-soft">
-        <img
-          src="/logo.png"
-          alt="Growth Scholar"
-          width={140}
-          height={88}
-          className="mb-5 h-11 w-auto rounded-sm2"
-        />
+        <BrandLogo width={140} height={88} className="mb-5 h-11 w-auto rounded-sm2" />
         <h1 className="text-[1.5rem]">Start learning free</h1>
         <p className="mt-1 text-[0.9rem] text-muted">
           Native-language courses in SEO, ads, copy and funnels.

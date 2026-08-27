@@ -62,6 +62,7 @@ SEED_PASSWORD="1234567890"
 |---|---|
 | `npm run seed` | **Content.** Upserts courses, programs, workshops, posts, channels, practice items, badges and settings by natural key. Deletes nothing. Never touches accounts, enrollments, payments or certificates. Safe against production, repeatedly. |
 | `npm --prefix server run seed:demo` | **Demo data.** DESTRUCTIVE — wipes accounts, enrollments, transactions, customers, leads and community content, then rebuilds the fabricated dataset. Refuses to run under `NODE_ENV=production`. |
+| `npm --prefix server run seed:sample` | **Preview.** Content, then publishes it. The content seed creates courses as Draft (nothing has video attached), so a fresh database renders an empty catalogue — this is the switch that makes the public site look like a site. Non-destructive; refuses under `NODE_ENV=production`. |
 | `npm --prefix server run seed:all` | content, then demo — a full local dataset. |
 | `npm --prefix server run seed:help` | the full usage, including the flags. |
 
@@ -140,9 +141,10 @@ Everything is under `/api`. Public reads are open; writes and the admin tree
 are guarded by a JWT in an httpOnly `sameSite=lax` cookie.
 
 ```
-GET  /config                                     # feature flags for the browser
+GET  /config                                     # branding, menu, help, taxonomy, feature flags
+GET  /showcase                                   # the homepage rails, from tags flagged showAsRail
 POST /auth/register  /auth/login  /auth/logout    GET /auth/me   PATCH /auth/me
-GET  /courses?price&type&topic&lang&rating&duration&sort&q&limit
+GET  /courses?price&type&topic&lang&category&tag&rating&duration&sort&q&limit
 GET  /courses/:slug   /courses/facets
 GET  /programs/:slug  /workshops  /workshops/:slug  /blog  /blog/:slug
 POST /leads           /workshops/:id/register
@@ -173,11 +175,120 @@ CRUD  /admin/gamification/badges  GET|PUT /admin/gamification/{points,settings}
       GET /admin/gamification/leaderboard?period=week|month|all
 GET   /admin/community   CRUD /admin/community/channels
 GET   /admin/settings    PUT /admin/settings/{branding,menu,help,domain}
+CRUD  /admin/programs    PUT /admin/programs/:id/{information,copy,content,curriculum,pricing,faqs}
+CRUD  /admin/leads       POST /admin/leads/:id/notes   GET /admin/leads/export
+CRUD  /admin/workshops   GET /admin/workshops/{summary,registrations,registrations/export}
+      PUT|DELETE /admin/workshops/registrations/:id
+GET   /admin/integrations   PUT /admin/integrations/{features,payments,mail,video,business}
+      POST /admin/integrations/{razorpay,mail,bunny}/test
+CRUD  /admin/users       POST /admin/users/:id/{suspend,reactivate,send-reset}
+      GET /admin/users/export   DELETE /admin/users/:id?force=true
+CRUD  /admin/taxonomy    GET /admin/taxonomy/taxonomies   GET /admin/taxonomy/:id/usage
+      POST /admin/taxonomy/{reorder,merge}
+      DELETE /admin/taxonomy/:id?replaceWith=<id>|force=true
 ```
 
 `requireRole('admin')` is applied once, on the whole `/api/admin` router — the
 client-side `<ProtectedRoute role="admin">` only mirrors it for UX. A
 hand-crafted request from a student session still gets a 403.
+
+### Taxonomy and runtime configuration
+
+Categories, tags, course topics, languages, blog categories and workshop cities
+live in one `Term` collection and are managed at `/admin/taxonomy`. Each term
+carries a slug, an optional parent, an icon and colour, an explicit sort order,
+SEO fields, and separate switches for **show in menu**, **show in filters**,
+**show on cards** and **featured** — so a term can stay filterable while
+dropping out of the header, or exist for internal tagging and appear nowhere.
+
+Content documents store a term's **name**, not its id. That keeps the public
+`?topic=SEO` URL contract intact and means no migration of existing courses,
+posts or workshops. The trade is that renaming, merging or deleting a term has
+to repoint every document referencing it — which `services/taxonomy.js` owns and
+`tests/taxonomy.test.js` covers. Deleting a term that is still in use is refused
+until you pick a replacement or explicitly confirm stripping it.
+
+`GET /api/config` returns branding, menu visibility, support contacts, the
+published taxonomy and the feature flags in one payload. The client reads it
+once at boot through `context/SiteConfigContext.jsx`, so editing a setting or a
+term changes the live site with no rebuild. The server caches the payload in
+process and invalidates it on every settings or taxonomy write.
+
+### Homepage rails and program page copy
+
+The homepage's "New and popular" strip is three tags. Any tag flagged **show as
+a homepage rail** becomes a column headed by the tag's name and filled with
+whatever carries it — courses and programs both qualify, which is how the
+flagship program sits in a rail beside courses. Curating the front page is
+therefore tagging a course in Admin → Courses → Information, not editing
+`Home.jsx`. A rail with nothing tagged into it does not render.
+
+The program page's own furniture — every section eyebrow, heading and subhead,
+plus each button's label and destination — lives in `Program.sectionCopy` and
+`Program.ctas`, edited under **Admin → Programs → Page copy**. Fields are
+addressed by key, so adding a section needs no schema change, and anything left
+blank falls back to the wording in `client/src/data/programCopy.js` rather than
+rendering a gap.
+
+Run `npm run seed` to backfill the registry from whatever classification the
+database already holds — it reproduces the previously hardcoded order exactly,
+adds nothing twice, and never overwrites a term an operator has edited.
+
+### Leads, registrations and accounts
+
+Three surfaces that existed only as writes until now.
+
+**Leads.** The mentor popup has been creating `Lead` records since launch that
+no route ever read — every enquiry was invisible. `/admin/leads` lists them with
+status, owner, follow-up date and a note trail. `convertedAt` is stamped once,
+on the first move to Converted, so re-saving never moves the date.
+
+**Workshop registrations.** `POST /api/workshops/:id/register` had the same
+problem: people were signing up and nobody could see it. `/admin/workshops`
+shows registered/attended/seats-left per session, lists accounts and guests
+together, marks attendance, and exports the sheet. Removing a registration
+decrements `registeredCount`, since the public page shows seats from it.
+
+**Users.** There was no user list, role change or suspension, and admins existed
+only via `seed:admin`. `/admin/users` covers all of it. Two guards run through
+the routes: nobody may change their own role or suspend themselves, and the last
+*active* admin cannot be demoted, suspended or deleted — otherwise one click
+locks everyone out of the panel.
+
+Suspension is checked in `attachUser`, not just at login: the auth cookie lasts
+seven days, so a login-only check would leave a suspended account working for
+the rest of the week. Deleting an account with enrolments requires
+`?force=true`; suspending keeps the purchase history.
+
+### Configuration: admin vs environment
+
+Most of what used to live in `server/.env` is editable at **`/admin/integrations`**:
+feature flags, Razorpay and UPI details, the Resend key and from-address, Bunny
+credentials, and the business identity that goes on invoices and policy pages.
+
+**A value set in admin wins; a blank one falls back to the environment.** That
+ordering is what makes this safe on a running deployment — until an operator
+fills something in, every service behaves exactly as it did when it read `env`
+directly. `services/runtimeConfig.js` owns the precedence and exposes plain
+getters, so the payment, playback and mail paths stayed synchronous.
+
+Secrets are sealed with AES-256-GCM (`utils/secretBox.js`) before they touch the
+database, and the admin API returns only a masked hint (`••••4f2a`) plus where
+the value is coming from. Submitting an empty string leaves a stored secret
+alone — otherwise saving a form full of masked values would wipe the keys it
+could not display; clearing one is an explicit action. The encryption root key
+is `CONFIG_SECRET`, falling back to `JWT_SECRET` so existing deployments keep
+working without a new value.
+
+Each integration has a **Test** button that makes a real call — a key that is
+merely present but wrong fails in the worst place, mid-checkout or on a password
+reset nobody receives.
+
+These **stay in `.env`** and cannot move, because they are needed before the
+database is reachable or are what makes it trustworthy: `MONGO_URI`,
+`JWT_SECRET`, `CONFIG_SECRET`, `PORT`, `NODE_ENV`, `TRUST_PROXY`,
+`CLIENT_ORIGIN`/`PUBLIC_URL`, `SENTRY_DSN`, `RELEASE`, `JWT_EXPIRES_IN` and
+`SEED_PASSWORD` (CLI only).
 
 ### Feature flags
 

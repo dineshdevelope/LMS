@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { env } from '../config/env.js'
+import { cfg } from './runtimeConfig.js'
 
 /**
  * Bunny Stream embed token signing.
@@ -33,7 +33,7 @@ const EMBED_BASE = 'https://iframe.mediadelivery.net/embed'
  */
 export const PLAYBACK_TTL_SECONDS = 15 * 60
 
-export const isBunnyConfigured = () => Boolean(env.bunnyLibraryId && env.bunnySecurityKey)
+export const isBunnyConfigured = () => Boolean(cfg.bunnyLibraryId && cfg.bunnySecurityKey)
 
 /**
  * @returns {{ url: string, expiresAt: Date, ttlSeconds: number }}
@@ -47,10 +47,10 @@ export function signPlaybackUrl(videoId, { ttlSeconds = PLAYBACK_TTL_SECONDS } =
   const expires = Math.floor(Date.now() / 1000) + ttlSeconds
   const token = crypto
     .createHash('sha256')
-    .update(`${env.bunnySecurityKey}${videoId}${expires}`)
+    .update(`${cfg.bunnySecurityKey}${videoId}${expires}`)
     .digest('hex')
 
-  const url = new URL(`${EMBED_BASE}/${env.bunnyLibraryId}/${encodeURIComponent(videoId)}`)
+  const url = new URL(`${EMBED_BASE}/${cfg.bunnyLibraryId}/${encodeURIComponent(videoId)}`)
   url.searchParams.set('token', token)
   url.searchParams.set('expires', String(expires))
   // Player chrome, not access control — safe to vary without touching the token,

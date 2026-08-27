@@ -116,9 +116,8 @@ router.get(
     const next = mapBunnyStatus(video.status)
     // An upload in progress reports Bunny status 0 (created) — that must not
     // regress `uploading` to `processing`-forever if the browser dies mid-file.
-    const resolved = lesson.videoStatus === 'uploading' && Number(video.status) === 0
-      ? 'uploading'
-      : next
+    const resolved =
+      lesson.videoStatus === 'uploading' && Number(video.status) === 0 ? 'uploading' : next
 
     if (resolved !== lesson.videoStatus) {
       lesson.videoStatus = resolved
@@ -174,6 +173,8 @@ const TAB_FIELDS = {
     'slug',
     'topic',
     'languages',
+    'categories',
+    'tags',
     'summary',
     'durationLabel',
     'status',
@@ -181,6 +182,8 @@ const TAB_FIELDS = {
     'drmEnabled',
     'kind',
     'thumbClass',
+    'image',
+    'imageAlt',
   ],
   curriculum: ['sections'],
   pricing: ['pricingPlans', 'amount', 'strikeAmount', 'price'],
@@ -189,11 +192,42 @@ const TAB_FIELDS = {
   pages: ['overview', 'journey', 'tools', 'careers', 'whoShouldEnroll', 'faqs'],
 }
 
+/**
+ * Keeps `price` and `amount` from contradicting each other.
+ *
+ * They are two fields describing one fact, and the admin UI could set the
+ * amount without ever setting the flag — so a course created at ₹0 stayed
+ * classified `paid`, its card rendered "Free" (the card reads `amount`), and
+ * the homepage's "Free Courses" tab (which reads `price`) never showed it.
+ *
+ * Whichever of the two the caller supplied wins, and the other is brought into
+ * line. A caller that sends both is taken at its word except when they
+ * disagree outright, where the amount is the more concrete statement.
+ */
+function reconcilePricing(patch, existing) {
+  const has = (k) => patch[k] !== undefined && patch[k] !== null && patch[k] !== ''
+  if (!has('price') && !has('amount')) return patch
+
+  const amount = has('amount') ? Number(patch.amount) : Number(existing?.amount ?? 0)
+  const price = has('price') ? patch.price : existing?.price
+
+  if (has('amount')) {
+    // ₹0 is free, anything above it is paid — regardless of the stale flag.
+    return { ...patch, price: amount > 0 ? 'paid' : 'free' }
+  }
+  // Only the flag moved: a course marked free cannot keep a price on it.
+  return price === 'free' ? { ...patch, amount: 0 } : patch
+}
+
 for (const [tab, fields] of Object.entries(TAB_FIELDS)) {
   router.put(
     `/:id/${tab}`,
     asyncHandler(async (req, res) => {
-      const patch = Object.fromEntries(Object.entries(req.body).filter(([k]) => fields.includes(k)))
+      let patch = Object.fromEntries(Object.entries(req.body).filter(([k]) => fields.includes(k)))
+      if (fields.includes('price') || fields.includes('amount')) {
+        const existing = await Course.findById(req.params.id).select('price amount').lean()
+        patch = reconcilePricing(patch, existing)
+      }
       const course = await Course.findByIdAndUpdate(req.params.id, patch, {
         new: true,
         runValidators: true,
@@ -235,6 +269,21 @@ router.get(
       status: e.status,
     }))
     res.json({ items, total: items.length })
+  }),
+)
+
+/**
+ * Create goes through the same reconciliation as the tab saves — the create
+ * form collects an amount but no paid/free flag, so without this every new
+ * course was born `paid` even at ₹0 and never appeared under "Free Courses".
+ */
+router.post(
+  '/',
+  asyncHandler(async (req, res, next) => {
+    if (req.body?.amount !== undefined || req.body?.price !== undefined) {
+      req.body = reconcilePricing(req.body, null)
+    }
+    next()
   }),
 )
 

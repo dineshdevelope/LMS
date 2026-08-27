@@ -89,10 +89,23 @@ export async function fulfilTransaction(transaction) {
     source: transaction.method === 'MANUAL_UPI' ? 'manual' : 'paid',
   })
 
-  // Link the customer record to the learner account so the admin customer page
-  // stops treating a paying buyer as an unmatched contact.
+  /*
+   * Link the customer record to the learner account so the admin customer page
+   * stops treating a paying buyer as an unmatched contact.
+   *
+   * The `_id` branch is only included when there actually is one. Mongoose
+   * strips an undefined value but keeps the clause, so `{ _id: undefined }`
+   * reaches MongoDB as `{}` — which matches every document, and `updateOne`
+   * would then stamp this buyer's account onto whichever customer the query
+   * planner happened to return first. Public checkout always sets customerId;
+   * a transaction entered by hand in the admin panel does not.
+   */
+  const customerMatch = [
+    ...(transaction.customerId ? [{ _id: transaction.customerId }] : []),
+    { email },
+  ]
   await Customer.updateOne(
-    { $or: [{ _id: transaction.customerId }, { email }] },
+    { $or: customerMatch },
     { $set: { userId: user._id, status: 'Active', product: course.title } },
   )
 

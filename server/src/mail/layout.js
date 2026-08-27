@@ -1,4 +1,5 @@
 import { env } from '../config/env.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 /**
  * One brand shell for every transactional email.
@@ -48,13 +49,13 @@ export const detailRows = (rows) => `
   </table>`
 
 const footerHtml = () => {
-  const bits = [env.business.name, env.business.address].filter(Boolean)
+  const bits = [cfg.business.name, cfg.business.address].filter(Boolean)
   return `
     <tr><td style="padding:24px 32px;border-top:1px solid ${LINE};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:${MUTED};">
       <div style="font-weight:bold;color:${INK};">${escapeHtml(bits[0] || 'Growth Scholar')}</div>
       ${bits[1] ? `<div>${escapeHtml(bits[1])}</div>` : ''}
       <div>Questions? Reply to this email or write to
-        <a href="mailto:${escapeHtml(env.business.supportEmail)}" style="color:${BRAND};">${escapeHtml(env.business.supportEmail)}</a>
+        <a href="mailto:${escapeHtml(cfg.business.supportEmail)}" style="color:${BRAND};">${escapeHtml(cfg.business.supportEmail)}</a>
       </div>
       <div style="margin-top:8px;">You are receiving this because you bought or requested access at
         <a href="${escapeHtml(env.siteUrl)}" style="color:${BRAND};">${escapeHtml(env.siteUrl.replace(/^https?:\/\//, ''))}</a>.
@@ -66,9 +67,9 @@ const footerText = () =>
   [
     '',
     '—',
-    env.business.name,
-    env.business.address,
-    `Support: ${env.business.supportEmail}`,
+    cfg.business.name,
+    cfg.business.address,
+    `Support: ${cfg.business.supportEmail}`,
     env.siteUrl,
   ]
     .filter(Boolean)

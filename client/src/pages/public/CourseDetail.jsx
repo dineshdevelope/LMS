@@ -5,6 +5,7 @@ import { api, apiError } from '../../api/client.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Button, cn, ErrorNote, Loading, useToast } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import CoverArt from '../../components/CoverArt.jsx'
 
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 
@@ -163,16 +164,17 @@ export default function CourseDetail() {
           {/* `static` below 960: a sticky element inside a single-column stack
               pins itself over the content the buyer is trying to read. */}
           <aside className="sticky top-[calc(var(--h,76px)+1rem)] rounded-xl2 border border-line bg-white p-6 shadow-soft mx-960:static mx-960:order-1 mx-480:p-5">
-            <div
-              className={cn(
-                'art-sheen relative mb-4 grid h-32 place-items-center rounded-lg2 text-center',
-                course.thumbClass,
-              )}
-            >
-              <span className="whitespace-pre-line text-[1.2rem] font-black leading-tight text-white">
-                {course.mediaLabel || course.title}
-              </span>
-            </div>
+            <CoverArt
+              image={course.image}
+              imageAlt={course.imageAlt}
+              gradientClass={course.thumbClass}
+              label={course.mediaLabel || course.title}
+              labelClass="text-[1.2rem]"
+              className="mb-4 rounded-lg2"
+              fallbackClass="h-32"
+              imageClass="aspect-[16/9]"
+              sizes="(max-width: 960px) 100vw, 400px"
+            />
             <div className="flex items-baseline gap-2">
               <span className="text-[1.7rem] font-black text-brand-deep">
                 {course.amount ? inr(course.amount) : 'Free'}

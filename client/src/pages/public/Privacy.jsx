@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import LegalPage, { Bullets, Field, Mail, Section } from '../../components/public/LegalPage.jsx'
-import { business } from '../../data/legal.js'
+import useBusiness from '../../hooks/useBusiness.js'
 
 export default function Privacy() {
+  const business = useBusiness()
   return (
     <LegalPage
       title="Privacy Policy"

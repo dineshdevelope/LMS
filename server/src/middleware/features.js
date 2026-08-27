@@ -1,7 +1,7 @@
-import { env } from '../config/env.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 /**
- * Gate a router behind a feature flag (see env.features).
+ * Gate a router behind a feature flag (see cfg.features).
  *
  * A disabled module answers exactly like a URL that was never mounted — same
  * 404 body as the app's notFound handler — so a crafted request cannot tell a
@@ -10,6 +10,6 @@ import { env } from '../config/env.js'
  * the part that actually closes the module.
  */
 export const requireFeature = (name) => (req, res, next) => {
-  if (env.features[name]) return next()
+  if (cfg.features[name]) return next()
   res.status(404).json({ error: `No route for ${req.method} ${req.originalUrl}` })
 }

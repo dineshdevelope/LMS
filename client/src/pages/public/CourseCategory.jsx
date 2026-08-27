@@ -2,12 +2,11 @@ import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
-import { filterGroups, sortLabels } from '../../data/nav.js'
+import { sortLabels } from '../../data/nav.js'
+import { useTerms } from '../../context/SiteConfigContext.jsx'
 import { Button, cn, Loading } from '../../components/ui/index.jsx'
 import { ExploreCard } from './Courses.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
-
-const TOPICS = filterGroups.find((g) => g.key === 'topic').options
 
 /** Horizontal rail with the prev/next arrows from js/category.js (scroll by 75%). */
 function Carousel({ title, courses }) {
@@ -56,6 +55,7 @@ export default function CourseCategory() {
   const [searchParams, setSearchParams] = useSearchParams()
   const topic = searchParams.get('topic') || ''
   const sort = searchParams.get('sort') || 'popularity'
+  const topics = useTerms('topic', 'filters')
 
   const { data, isPending } = useQuery({
     queryKey: ['courses', 'category', topic, sort],
@@ -108,19 +108,19 @@ export default function CourseCategory() {
           >
             All topics
           </button>
-          {TOPICS.map((t) => (
+          {topics.map((t) => (
             <button
-              key={t.value}
+              key={t.slug}
               type="button"
-              onClick={() => setTopic(t.value)}
+              onClick={() => setTopic(t.name)}
               className={cn(
                 'rounded-full border px-4 py-2 text-[0.85rem] font-semibold transition-colors duration-200 ease-gs',
-                topic === t.value
+                topic === t.name
                   ? 'border-brand bg-brand text-white'
                   : 'border-line bg-white text-muted hover:border-brand hover:text-brand',
               )}
             >
-              {t.label}
+              {t.name}
             </button>
           ))}
 

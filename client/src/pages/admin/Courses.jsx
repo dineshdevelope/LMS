@@ -27,6 +27,12 @@ export default function AdminCourses() {
   const [confirmDelete, setConfirmDelete] = useState(null)
 
   const { data, isPending } = useAdminList('courses', { limit: 200 })
+  /*
+   * The admin term list rather than the published one: hiding a topic from the
+   * public filters is not the same as retiring it from the editor.
+   */
+  const { data: topicData } = useAdminList('taxonomy', { taxonomy: 'topic' })
+  const topics = topicData?.items || []
   const save = useAdminSave('courses')
   const remove = useAdminDelete('courses')
 
@@ -118,20 +124,22 @@ export default function AdminCourses() {
       >
         <form id="new-course" onSubmit={onCreate} className="grid gap-4">
           <TextField name="title" label="Course title" required />
+          {/*
+            From the Term registry, so adding or renaming a topic under
+            Taxonomy shows up here without a deploy. This list was hardcoded and
+            had already drifted from the eight topics the catalogue actually
+            filters on.
+          */}
           <SelectField
             name="topic"
             label="Topic"
-            defaultValue="SEO"
-            options={[
-              'SEO',
-              'Social Advertising',
-              'PPC',
-              'Copywriting',
-              'Affiliate Marketing',
-              'Funnel',
-              'Email',
-              'Analytics',
-            ]}
+            defaultValue={topics[0]?.name || ''}
+            options={topics.map((t) => ({ value: t.name, label: t.name }))}
+            hint={
+              topics.length
+                ? 'Managed under Taxonomy → Course topics.'
+                : 'No topics yet — add them under Taxonomy first.'
+            }
           />
           <SelectField
             name="type"
@@ -143,7 +151,29 @@ export default function AdminCourses() {
               { value: 'starter', label: 'Free Starter' },
             ]}
           />
-          <TextField name="amount" type="number" min="0" label="Price (₹)" defaultValue={0} />
+          {/*
+            The paid/free flag was missing here entirely, so every course was
+            created "paid" whatever the amount said — and a ₹0 course never
+            appeared under the homepage's Free Courses tab. The server keeps the
+            two consistent; this makes the choice explicit at creation.
+          */}
+          <SelectField
+            name="price"
+            label="Pricing"
+            defaultValue="paid"
+            options={[
+              { value: 'paid', label: 'Paid' },
+              { value: 'free', label: 'Free' },
+            ]}
+          />
+          <TextField
+            name="amount"
+            type="number"
+            min="0"
+            label="Price (₹)"
+            defaultValue={0}
+            hint="Leave at 0 for a free course."
+          />
         </form>
       </Modal>
 

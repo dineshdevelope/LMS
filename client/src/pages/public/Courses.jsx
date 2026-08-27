@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
-import { filterGroups, sortLabels } from '../../data/nav.js'
+import { sortLabels } from '../../data/nav.js'
 import { Button, cn, EmptyState, Loading } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import useFilterGroups from '../../hooks/useFilterGroups.js'
+import CoverArt from '../../components/CoverArt.jsx'
 
 const PAGE_SIZE = 9
 
@@ -24,16 +26,14 @@ export function ExploreCard({ course }) {
       className="group flex flex-col overflow-hidden rounded-lg2 border border-line bg-white shadow-softer transition-all duration-[250ms] ease-gs hover:-translate-y-1 hover:shadow-card"
     >
       <div className="relative">
-        <div
-          className={cn(
-            'art-sheen relative grid h-40 place-items-center px-4 text-center',
-            course.thumbClass,
-          )}
-        >
-          <span className="whitespace-pre-line text-[1.15rem] font-black leading-tight text-white">
-            {course.mediaLabel || course.title}
-          </span>
-        </div>
+        <CoverArt
+          image={course.image}
+          imageAlt={course.imageAlt}
+          gradientClass={course.thumbClass}
+          label={course.mediaLabel || course.title}
+          className="h-40 px-4"
+          sizes="(max-width: 640px) 100vw, (max-width: 1040px) 50vw, 33vw"
+        />
         {/* .badge-row sits at the bottom of the media, as in the original */}
         <div className="absolute inset-x-[0.65rem] bottom-[0.65rem] z-[2] flex justify-between gap-2">
           <span className="rounded-full bg-white/92 px-2.5 py-1 text-[0.7rem] font-semibold text-brand-deep">
@@ -80,17 +80,21 @@ export default function Courses() {
   const [search, setSearch] = useState(searchParams.get('q') || '')
 
   const sort = searchParams.get('sort') || 'popularity'
+  // Assembled from the published taxonomy plus the fixed facets — see the hook.
+  const filterGroups = useFilterGroups()
 
   /**
    * The original defaulted "Paid" to checked when the URL carried no facet at
    * all; the server applies the same rule, so the sidebar has to reflect it.
    */
-  const hasFacet = ['price', 'type', 'topic', 'lang'].some((k) => searchParams.get(k))
+  const hasFacet = ['price', 'type', 'topic', 'lang', 'category', 'tag'].some((k) =>
+    searchParams.get(k),
+  )
   const selected = useMemo(() => {
     const map = Object.fromEntries(filterGroups.map((g) => [g.key, readList(searchParams, g.key)]))
-    if (!hasFacet && !map.price.length) map.price = ['paid']
+    if (!hasFacet && !map.price?.length) map.price = ['paid']
     return map
-  }, [searchParams, hasFacet])
+  }, [searchParams, hasFacet, filterGroups])
 
   // debounce the search box so typing doesn't fire a request per keystroke
   const [debouncedSearch, setDebouncedSearch] = useState(search)
@@ -283,44 +287,51 @@ export default function Courses() {
                 Reset all
               </button>
             </div>
-            {filterGroups.map((group) => (
-              <details
-                key={group.key}
-                // only Price started open in the original panel
-                open={group.key === 'price'}
-                className="group border-t border-line-admin"
-              >
-                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between py-[0.85rem] text-[0.95rem] font-semibold text-ink">
-                  {group.label}
-                  <span className="text-[1.1rem] font-normal text-muted" aria-hidden="true">
-                    <span className="group-open:hidden">+</span>
-                    <span className="hidden group-open:inline">−</span>
-                  </span>
-                </summary>
-                <div className="flex flex-col gap-2 pb-3">
-                  {/*
+            {/*
+              A taxonomy-backed group with nothing published in it renders as
+              an empty accordion, so it is dropped rather than shown — that is
+              also the pre-load state before /api/config resolves.
+            */}
+            {filterGroups
+              .filter((group) => group.options.length > 0)
+              .map((group) => (
+                <details
+                  key={group.key}
+                  // only Price started open in the original panel
+                  open={group.key === 'price'}
+                  className="group border-t border-line-admin"
+                >
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between py-[0.85rem] text-[0.95rem] font-semibold text-ink">
+                    {group.label}
+                    <span className="text-[1.1rem] font-normal text-muted" aria-hidden="true">
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">−</span>
+                    </span>
+                  </summary>
+                  <div className="flex flex-col gap-2 pb-3">
+                    {/*
                     py-2.5 and a larger box below 960 give each row a ~44px tap
                     target. A 16px checkbox is comfortable with a mouse and
                     genuinely hard to hit with a thumb, and this panel is the
                     first thing a phone visitor touches in the catalogue.
                   */}
-                  {group.options.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className="flex cursor-pointer items-center gap-2 py-1 text-[0.88rem] text-muted mx-960:py-2.5"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={(selected[group.key] || []).includes(opt.value)}
-                        onChange={() => toggleFilter(group, opt.value)}
-                        className="h-4 w-4 shrink-0 accent-brand mx-960:h-5 mx-960:w-5"
-                      />
-                      {opt.label}
-                    </label>
-                  ))}
-                </div>
-              </details>
-            ))}
+                    {group.options.map((opt) => (
+                      <label
+                        key={opt.value}
+                        className="flex cursor-pointer items-center gap-2 py-1 text-[0.88rem] text-muted mx-960:py-2.5"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={(selected[group.key] || []).includes(opt.value)}
+                          onChange={() => toggleFilter(group, opt.value)}
+                          className="h-4 w-4 shrink-0 accent-brand mx-960:h-5 mx-960:w-5"
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                </details>
+              ))}
           </aside>
 
           <section>

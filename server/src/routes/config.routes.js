@@ -1,22 +1,25 @@
 import { Router } from 'express'
-import { env } from '../config/env.js'
+import { asyncHandler } from '../middleware/error.js'
+import { getSiteConfig } from '../services/siteConfig.js'
 
 const router = Router()
 
 /**
  * Runtime configuration the browser needs before it can render.
  *
- * The client builds its navigation and its route table from these flags, the
- * same way the Setting singleton's `menu` block decides which public sections
- * are visible — so they have to arrive at runtime, not at build time. Flipping
- * a flag in the server environment is therefore enough to restore a module: no
- * rebuild, no code change.
+ * The client builds its branding, navigation, catalogue filters and route table
+ * from this payload, so all of it has to arrive at runtime rather than at build
+ * time. Editing a setting or a taxonomy term in admin therefore changes the
+ * live site with no rebuild and no code change.
  *
- * Public and unauthenticated on purpose: it carries booleans only, never a
- * secret, and the flags have to be known before /auth/me has resolved.
+ * Public and unauthenticated on purpose: it carries display configuration only,
+ * never a secret, and it has to be known before /auth/me has resolved.
  */
-router.get('/', (_req, res) => {
-  res.json({ features: env.features })
-})
+router.get(
+  '/',
+  asyncHandler(async (_req, res) => {
+    res.json(await getSiteConfig())
+  }),
+)
 
 export default router

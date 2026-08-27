@@ -12,6 +12,12 @@ import liveRoutes from './live.routes.js'
 import gamificationRoutes from './gamification.routes.js'
 import communityRoutes from './community.routes.js'
 import settingsRoutes from './settings.routes.js'
+import taxonomyRoutes from './taxonomy.routes.js'
+import programRoutes from './program.routes.js'
+import leadRoutes from './lead.routes.js'
+import adminWorkshopRoutes from './workshop.routes.js'
+import userRoutes from './user.routes.js'
+import integrationRoutes from './integration.routes.js'
 
 const router = Router()
 
@@ -31,5 +37,11 @@ router.use('/live', liveRoutes)
 router.use('/gamification', requireFeature('gamification'), gamificationRoutes)
 router.use('/community', communityRoutes)
 router.use('/settings', settingsRoutes)
+router.use('/taxonomy', taxonomyRoutes)
+router.use('/programs', programRoutes)
+router.use('/leads', leadRoutes)
+router.use('/workshops', adminWorkshopRoutes)
+router.use('/users', userRoutes)
+router.use('/integrations', integrationRoutes)
 
 export default router

@@ -1,5 +1,5 @@
 import QRCode from 'qrcode'
-import { env } from '../config/env.js'
+import { cfg } from './runtimeConfig.js'
 
 /**
  * Manual UPI checkout.
@@ -11,7 +11,7 @@ import { env } from '../config/env.js'
  * the same `Transaction` and the same `grantAccess`.
  */
 
-export const isUpiConfigured = () => Boolean(env.upiVpa && env.upiPayeeName)
+export const isUpiConfigured = () => Boolean(cfg.upiVpa && cfg.upiPayeeName)
 
 /**
  * A standard UPI deep link. Every Indian payments app understands it and
@@ -27,8 +27,8 @@ export const isUpiConfigured = () => Boolean(env.upiVpa && env.upiPayeeName)
  */
 export function upiIntentUri({ amount, note, reference }) {
   const params = new URLSearchParams({
-    pa: env.upiVpa,
-    pn: env.upiPayeeName,
+    pa: cfg.upiVpa,
+    pn: cfg.upiPayeeName,
     am: Number(amount).toFixed(2),
     cu: 'INR',
   })

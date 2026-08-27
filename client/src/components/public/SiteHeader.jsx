@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { primaryNav, mobileNav } from '../../data/nav.js'
+import useSiteNav from '../../hooks/useSiteNav.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Button, cn } from '../ui/index.jsx'
+import BrandLogo from '../BrandLogo.jsx'
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
@@ -11,6 +13,9 @@ export default function SiteHeader() {
   const headerRef = useRef(null)
   const location = useLocation()
   const { user, isAdmin } = useAuth()
+  // Resolved against the admin menu toggles and the published topics.
+  const nav = useSiteNav(primaryNav)
+  const mobileLinks = useSiteNav(mobileNav)
 
   // .is-scrolled toggled past 12px, exactly as js/main.js did
   useEffect(() => {
@@ -48,17 +53,11 @@ export default function SiteHeader() {
           className="inline-flex items-center justify-self-start"
           aria-label="Growth Scholar home"
         >
-          <img
-            src="/logo.png"
-            alt="Growth Scholar"
-            width={160}
-            height={100}
-            className="h-12 w-auto rounded-sm2"
-          />
+          <BrandLogo width={160} height={100} className="h-12 w-auto rounded-sm2" />
         </Link>
 
         <nav className="flex justify-center gap-7 mx-960:hidden" aria-label="Primary">
-          {primaryNav.map((item) =>
+          {nav.map((item) =>
             item.menu ? (
               <div key={item.label} className="relative" onClick={(e) => e.stopPropagation()}>
                 <button
@@ -164,7 +163,7 @@ export default function SiteHeader() {
           mobileOpen ? 'flex' : 'hidden',
         )}
       >
-        {mobileNav.map((link) => (
+        {mobileLinks.map((link) => (
           <Link
             key={link.label}
             to={link.to}

@@ -19,8 +19,8 @@
  */
 import mongoose from 'mongoose'
 import { connectDb, disconnectDb } from '../config/db.js'
-import { env } from '../config/env.js'
 import { seedContent } from './content.js'
+import { seedSample } from './sample.js'
 import { seedDemo, DEMO_COLLECTIONS } from './demo.js'
 import {
   auditProduction,
@@ -37,8 +37,9 @@ import {
   OVERRIDE_FLAG,
   requireSeedPassword,
 } from './guard.js'
+import { cfg } from '../services/runtimeConfig.js'
 
-const COMMANDS = ['content', 'demo', 'all', 'admin', 'audit', 'prepare']
+const COMMANDS = ['content', 'demo', 'all', 'admin', 'audit', 'prepare', 'sample']
 const KNOWN_FLAGS = ['--keep-users', '--help', '-h', '--dry-run', OVERRIDE_FLAG]
 
 const USAGE = `
@@ -68,6 +69,11 @@ Commands
   admin     Create the single real operator account, or reset its password to
             SEED_PASSWORD. Address comes from ADMIN_EMAIL. Touches no other
             account and creates no demo data. Safe against production.
+  sample    Content, then publish it — the preview switch. Use it to look at
+            the design on a local or staging database: the content seed creates
+            courses as Draft (no video attached), so a fresh database otherwise
+            renders an empty catalogue. Refuses under NODE_ENV=production.
+
   audit     READ-ONLY. Reports demo accounts, invented ratings and enrolment
             counts, courses published without video, and prices. Exits non-zero
             when it finds a problem, so it can gate a deploy.
@@ -140,13 +146,14 @@ let exitCode = 0
 async function run() {
   await connectDb()
 
-  if (command === 'content' || command === 'all') await seedContent()
+  if (command === 'content' || command === 'all' || command === 'sample') await seedContent()
+  if (command === 'sample') await seedSample()
   if (command === 'demo' || command === 'all') await seedDemo({ seedPassword, keepUsers })
 
   if (command === 'admin') {
     await ensureAdmin({
       email: productionAdminEmail(),
-      name: env.business.name,
+      name: cfg.business.name,
       password: seedPassword,
     })
     log('admin: sign in and change this password, or use Forgot password to set your own')
@@ -162,6 +169,10 @@ async function run() {
     const { ok } = await auditProduction({ adminEmail: productionAdminEmail() })
     // Non-zero so this can gate a deploy rather than being read by eye.
     if (!ok) exitCode = 1
+  }
+
+  if (command === 'sample') {
+    log('sample complete — open the public site; every catalogue page now has content')
   }
 
   if (command === 'content') {

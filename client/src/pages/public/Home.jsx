@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
 import { Button, cn } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import { useBranding, useTerms } from '../../context/SiteConfigContext.jsx'
+import CoverArt from '../../components/CoverArt.jsx'
 
 const CATALOG_TABS = [
   {
@@ -29,42 +31,6 @@ const CATALOG_TABS = [
     label: 'Combos',
     filter: (c) => c.type === 'combo',
     tone: 'bg-[#fef3c7] text-warn',
-  },
-]
-
-const CAREER_PILLS = [
-  'SEO',
-  'Copywriting',
-  'Social Advertising',
-  'PPC',
-  'Affiliate Marketing',
-  'Funnel',
-]
-
-const CAREER_CARDS = [
-  {
-    title: 'SEO Mastery',
-    kind: 'Self-paced · 12 Hrs',
-    art: 'career-art-seo',
-    to: '/courses/seo-mastery',
-  },
-  {
-    title: 'Meta + Google Ads',
-    kind: 'Combo · Paid',
-    art: 'career-art-ads',
-    to: '/courses/ads-power-combo',
-  },
-  {
-    title: 'Complete Growth Marketing',
-    kind: 'Flagship · 12 Weeks',
-    art: 'career-art-prog',
-    to: '/programs/complete-growth-marketing',
-  },
-  {
-    title: 'Funnels & Conversion',
-    kind: 'Self-paced · 7 Hrs',
-    art: 'career-art-funnel',
-    to: '/courses/funnel-building-lab',
   },
 ]
 
@@ -122,20 +88,34 @@ const TESTIMONIALS = [
   },
 ]
 
-function MiniCourse({ course }) {
+/**
+ * One entry in a "New and popular" rail. Courses and programs both appear
+ * there, so the card takes the flattened shape /api/showcase returns rather
+ * than a course document.
+ */
+function RailItem({ item }) {
+  const { brandName } = useBranding()
+
   return (
     <Link
-      to={`/courses/${course.slug}`}
+      to={item.to}
       className="flex items-start gap-3 rounded-lg2 p-2 transition-colors duration-200 ease-gs hover:bg-surface-mist"
     >
-      <div className={cn('h-14 w-14 shrink-0 rounded-md2', course.thumbClass)} aria-hidden="true" />
+      <CoverArt
+        image={item.image}
+        imageAlt={item.imageAlt}
+        gradientClass={item.thumbClass || 'art-flag'}
+        label=""
+        className="h-14 w-14 shrink-0 rounded-md2"
+        sizes="56px"
+      />
       <div>
-        <p className="text-[0.75rem] text-muted">Growth Scholar</p>
-        <h3 className="text-[0.95rem]">{course.title}</h3>
-        <p className="text-[0.78rem] text-muted">{course.kind}</p>
+        <p className="text-[0.75rem] text-muted">{item.eyebrow || brandName}</p>
+        <h3 className="text-[0.95rem]">{item.title}</h3>
+        {item.sub && <p className="text-[0.78rem] text-muted">{item.sub}</p>}
         {/* Hidden until real ratings exist — see the note in Courses.jsx. */}
-        {course.rating > 0 && (
-          <p className="text-[0.78rem] font-semibold text-brand">★ {course.rating}</p>
+        {item.rating > 0 && (
+          <p className="text-[0.78rem] font-semibold text-brand">★ {item.rating}</p>
         )}
       </div>
     </Link>
@@ -145,7 +125,7 @@ function MiniCourse({ course }) {
 export default function Home() {
   useDocumentTitle('Growth Scholar — Become a Growth Marketer')
   const [tab, setTab] = useState('self-paced')
-  const [activePill, setActivePill] = useState(CAREER_PILLS[0])
+  const [activePill, setActivePill] = useState('')
 
   const { data } = useQuery({
     queryKey: ['courses', 'home'],
@@ -154,10 +134,28 @@ export default function Home() {
         .data,
   })
 
+  // The "New and popular" rails: one per tag flagged as a homepage rail.
+  const { data: showcase } = useQuery({
+    queryKey: ['showcase'],
+    queryFn: async () => (await api.get('/showcase')).data,
+  })
+
   const courses = data?.items || []
-  const bySlug = Object.fromEntries(courses.map((c) => [c.slug, c]))
-  // The original curated each column by hand rather than sorting — keep that.
-  const pick = (slugs) => slugs.map((s) => bySlug[s]).filter(Boolean)
+  const rails = showcase?.rails || []
+  // The career banner shows the topics an operator flagged "Featured".
+  const careerPills = useTerms('topic').filter((t) => t.featured)
+  const { brandName } = useBranding()
+  /*
+   * The four cards under the banner were a hardcoded list of titles and slugs.
+   * They rendered whether or not those courses were published — clicking one
+   * led to "Course not found" — and the topic pills above them changed nothing,
+   * because the list they were supposed to filter was a constant.
+   *
+   * They come from the catalogue now: real published courses for the selected
+   * topic, so a card can only ever link somewhere that exists.
+   */
+  const activeTopic = activePill || careerPills[0]?.name || ''
+  const careerCards = courses.filter((c) => !activeTopic || c.topic === activeTopic).slice(0, 4)
   const activeTab = CATALOG_TABS.find((t) => t.id === tab)
 
   return (
@@ -215,82 +213,54 @@ export default function Home() {
       </section>
 
       {/* ---------------------------- new & popular -------------------------- */}
-      <section id="popular" className="bg-white px-[clamp(1rem,3vw,2rem)] py-11">
-        <div className="mx-auto max-w-shell">
-          <h2 className="mb-6 text-[clamp(1.4rem,2.4vw,1.9rem)]">New and popular</h2>
-          <div className="grid grid-cols-3 gap-8 mx-960:grid-cols-1">
-            <div className="flex flex-col gap-1">
-              <Link
-                to="/courses"
-                className="mb-2 text-[0.95rem] font-bold text-brand hover:underline"
-              >
-                Most popular →
-              </Link>
-              {pick(['seo-mastery', 'meta-ads-foundations', 'copywriting-sprint']).map((c) => (
-                <MiniCourse key={c._id} course={c} />
-              ))}
-            </div>
-            <div className="flex flex-col gap-1">
-              <Link
-                to="#categories"
-                className="mb-2 text-[0.95rem] font-bold text-brand hover:underline"
-              >
-                Hot new releases →
-              </Link>
-              {pick(['funnel-building-lab', 'ppc-essentials', 'affiliate-marketing-lab']).map(
-                (c) => (
-                  <MiniCourse key={c._id} course={c} />
-                ),
-              )}
-            </div>
-            <div className="flex flex-col gap-1">
-              <Link
-                to="/programs/complete-growth-marketing"
-                className="mb-2 text-[0.95rem] font-bold text-brand hover:underline"
-              >
-                Flagship program →
-              </Link>
-              <Link
-                to="/programs/complete-growth-marketing"
-                className="flex items-start gap-3 rounded-lg2 p-2 hover:bg-surface-mist"
-              >
-                <div className="art-flag h-14 w-14 shrink-0 rounded-md2" aria-hidden="true" />
-                <div>
-                  <p className="text-[0.75rem] text-muted">Growth Scholar</p>
-                  <h3 className="text-[0.95rem]">Complete Growth Marketing</h3>
-                  <p className="text-[0.78rem] text-muted">12-Week Program</p>
-                  <p className="text-[0.78rem] font-semibold text-brand">★ 4.9</p>
+      {/*
+        Each column is a tag flagged "show as a homepage rail" in admin, headed
+        by the tag's name and filled with whatever carries it. This used to be
+        three hardcoded lists of course slugs, so curating the homepage meant a
+        deploy; the whole strip is now hidden when nothing is tagged.
+      */}
+      {rails.length > 0 && (
+        <section id="popular" className="bg-white px-[clamp(1rem,3vw,2rem)] py-11">
+          <div className="mx-auto max-w-shell">
+            <h2 className="mb-6 text-[clamp(1.4rem,2.4vw,1.9rem)]">New and popular</h2>
+            <div className="grid grid-cols-3 gap-8 mx-960:grid-cols-1">
+              {rails.map((rail) => (
+                <div key={rail.slug} className="flex flex-col gap-1">
+                  <Link
+                    to={rail.linkTo}
+                    className="mb-2 text-[0.95rem] font-bold text-brand hover:underline"
+                  >
+                    {rail.name} →
+                  </Link>
+                  {rail.items.map((item) => (
+                    <RailItem key={`${item.kind}-${item.slug}`} item={item} />
+                  ))}
                 </div>
-              </Link>
-              {pick(['social-advertising', 'digital-marketing-starter']).map((c) => (
-                <MiniCourse key={c._id} course={c} />
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* --------------------------- career banner --------------------------- */}
       <section id="categories" className="career-banner-wash px-5 py-14 text-white">
         <div className="mx-auto max-w-shell">
           <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
-            {CAREER_PILLS.map((pill) => (
+            {careerPills.map((pill) => (
               <Link
-                key={pill}
-                to={`/courses/category?topic=${encodeURIComponent(pill)}`}
-                onClick={() => setActivePill(pill)}
+                key={pill.slug}
+                to={`/courses/category?topic=${encodeURIComponent(pill.name)}`}
+                onClick={() => setActivePill(pill.name)}
                 className={cn(
                   'rounded-full px-4 py-2 text-[0.85rem] font-semibold transition-colors duration-200 ease-gs',
-                  activePill === pill
+                  (activePill || careerPills[0]?.name) === pill.name
                     ? 'bg-white text-brand-deep'
                     : 'bg-white/12 text-white hover:bg-white/20',
                 )}
               >
-                {pill === 'Social Advertising'
-                  ? 'Social Ads'
-                  : pill === 'Affiliate Marketing'
-                    ? 'Affiliate'
-                    : pill}
+                {/* The abbreviation is the term's own short label, so renaming
+                    a topic cannot leave a stale nickname behind. */}
+                {pill.shortLabel || pill.name}
               </Link>
             ))}
           </div>
@@ -303,18 +273,32 @@ export default function Home() {
               View program
             </Button>
           </div>
+          {careerCards.length === 0 && (
+            <p className="text-[0.9rem] text-white/75">No published courses in this track yet.</p>
+          )}
           <div className="grid grid-cols-4 gap-4 mx-960:grid-cols-2 mx-560:grid-cols-1">
-            {CAREER_CARDS.map((card) => (
+            {careerCards.map((card) => (
               <Link
-                key={card.title}
-                to={card.to}
+                key={card._id}
+                to={`/courses/${card.slug}`}
                 className="overflow-hidden rounded-lg2 bg-white text-ink transition-transform duration-200 ease-gs hover:-translate-y-1"
               >
-                <div className={cn('h-28', card.art)} />
+                <CoverArt
+                  image={card.image}
+                  imageAlt={card.imageAlt}
+                  gradientClass={card.thumbClass}
+                  label=""
+                  className="h-28"
+                  sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 25vw"
+                />
                 <div className="p-4">
-                  <p className="text-[0.75rem] text-muted">Growth Scholar</p>
+                  <p className="text-[0.75rem] text-muted">{brandName}</p>
                   <h3 className="text-[1rem]">{card.title}</h3>
-                  <p className="text-[0.8rem] text-muted">{card.kind}</p>
+                  <p className="text-[0.8rem] text-muted">
+                    {[card.kind, card.durationLabel || (card.hours ? `${card.hours} Hrs` : '')]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </div>
               </Link>
             ))}

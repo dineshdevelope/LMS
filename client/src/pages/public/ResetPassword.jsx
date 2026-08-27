@@ -4,6 +4,7 @@ import { api, apiError, apiFieldErrors } from '../../api/client.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Button, ErrorNote, Loading, TextField } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import BrandLogo from '../../components/BrandLogo.jsx'
 
 /**
  * Serves both halves of the same mechanism: a learner resetting a forgotten
@@ -72,13 +73,7 @@ export default function ResetPassword() {
   return (
     <div className="grid min-h-[calc(100vh-76px)] place-items-center px-5 py-16">
       <div className="w-full max-w-md rounded-xl2 border border-line bg-white p-8 shadow-soft mx-560:p-6">
-        <img
-          src="/logo.png"
-          alt="Growth Scholar"
-          width={140}
-          height={88}
-          className="mb-5 h-11 w-auto rounded-sm2"
-        />
+        <BrandLogo width={140} height={88} className="mb-5 h-11 w-auto rounded-sm2" />
 
         {checking ? (
           <Loading label="Checking your link…" />

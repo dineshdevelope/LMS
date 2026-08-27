@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { useFeatures } from '../../context/FeatureContext.jsx'
+import { useFeatures } from '../../context/SiteConfigContext.jsx'
 import { Button, cn, EmptyState, Loading } from '../../components/ui/index.jsx'
 import {
   CourseProgressCard,
@@ -12,6 +12,7 @@ import {
   StatTile,
 } from '../../components/student/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import CoverArt from '../../components/CoverArt.jsx'
 
 export default function Dashboard() {
   useDocumentTitle('My Learning Dashboard | Growth Scholar')
@@ -69,16 +70,15 @@ export default function Dashboard() {
       <div className="grid grid-cols-[1.5fr_1fr] gap-6 mx-1040:grid-cols-1">
         {currentCourse ? (
           <section className="overflow-hidden rounded-lg2 border border-line bg-white shadow-tiny">
-            <div
-              className={cn(
-                'grid h-36 place-items-center px-4 text-center',
-                currentCourse.thumbClass,
-              )}
-            >
-              <span className="whitespace-pre-line text-[1.3rem] font-black leading-tight text-white">
-                {currentCourse.mediaLabel || currentCourse.title}
-              </span>
-            </div>
+            <CoverArt
+              image={currentCourse.image}
+              imageAlt={currentCourse.imageAlt}
+              gradientClass={currentCourse.thumbClass}
+              label={currentCourse.mediaLabel || currentCourse.title}
+              labelClass="text-[1.3rem]"
+              className="h-36 px-4"
+              sizes="(max-width: 960px) 100vw, 480px"
+            />
             <div className="p-6">
               <p className="text-[0.75rem] font-semibold uppercase tracking-wide text-accent-mid">
                 Continue learning

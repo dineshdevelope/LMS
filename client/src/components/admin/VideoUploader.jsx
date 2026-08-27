@@ -25,8 +25,7 @@ import { Button, cn } from '../ui/index.jsx'
 
 const POLL_MS = 8000
 
-const effectiveStatus = (lesson) =>
-  lesson.videoStatus || (lesson.bunnyVideoId ? 'ready' : 'none')
+const effectiveStatus = (lesson) => lesson.videoStatus || (lesson.bunnyVideoId ? 'ready' : 'none')
 
 const fmtBytes = (n) => {
   if (!Number.isFinite(n)) return ''
@@ -246,7 +245,8 @@ export default function VideoUploader({ courseId, lesson, onPatch }) {
               'Bunny is encoding this video. It becomes playable automatically — no need to stay on this page.'}
             {status === 'uploading' &&
               'An upload was started but has not finished. Pick the file again to restart it.'}
-            {status === 'failed' && 'Encoding failed. Upload the file again, or try another format.'}
+            {status === 'failed' &&
+              'Encoding failed. Upload the file again, or try another format.'}
           </div>
           <div className="mt-3 flex justify-end gap-2">
             {status !== 'processing' && (

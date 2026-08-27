@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { studentNav, studentTopNav } from '../data/nav.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useFeatures, visibleNav } from '../context/FeatureContext.jsx'
+import { useFeatures, visibleNav } from '../context/SiteConfigContext.jsx'
 import { Button, cn } from '../components/ui/index.jsx'
+import BrandLogo from '../components/BrandLogo.jsx'
 
 export default function StudentLayout() {
   const [sideOpen, setSideOpen] = useState(false)
@@ -50,13 +51,7 @@ export default function StudentLayout() {
         </button>
 
         <Link to="/student" className="flex items-center gap-2">
-          <img
-            src="/logo.png"
-            alt="Growth Scholar"
-            width={120}
-            height={75}
-            className="h-9 w-auto rounded-sm2"
-          />
+          <BrandLogo width={120} height={75} className="h-9 w-auto rounded-sm2" />
           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.68rem] font-bold text-brand">
             Learn
           </span>

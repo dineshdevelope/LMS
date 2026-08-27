@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { env } from '../config/env.js'
+import { cfg } from './runtimeConfig.js'
 
 /**
  * Bunny Stream management API (task 22 — in-app video upload).
@@ -33,7 +33,7 @@ export const TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload'
  */
 export const UPLOAD_TTL_SECONDS = 6 * 60 * 60
 
-export const isBunnyManagementConfigured = () => Boolean(env.bunnyLibraryId && env.bunnyApiKey)
+export const isBunnyManagementConfigured = () => Boolean(cfg.bunnyLibraryId && cfg.bunnyApiKey)
 
 /**
  * Bunny's video `status` field, mapped to the three states the UI cares about.
@@ -52,10 +52,10 @@ async function bunnyFetch(path, { method = 'GET', body } = {}) {
   if (!isBunnyManagementConfigured()) {
     throw new Error('Bunny management API is not configured (BUNNY_LIBRARY_ID / BUNNY_API_KEY)')
   }
-  const res = await fetch(`${API_BASE}/${env.bunnyLibraryId}${path}`, {
+  const res = await fetch(`${API_BASE}/${cfg.bunnyLibraryId}${path}`, {
     method,
     headers: {
-      AccessKey: env.bunnyApiKey,
+      AccessKey: cfg.bunnyApiKey,
       accept: 'application/json',
       ...(body ? { 'content-type': 'application/json' } : {}),
     },
@@ -108,7 +108,7 @@ export function signTusUpload(videoId, { ttlSeconds = UPLOAD_TTL_SECONDS } = {})
   const expires = Math.floor(Date.now() / 1000) + ttlSeconds
   const signature = crypto
     .createHash('sha256')
-    .update(`${env.bunnyLibraryId}${env.bunnyApiKey}${expires}${videoId}`)
+    .update(`${cfg.bunnyLibraryId}${cfg.bunnyApiKey}${expires}${videoId}`)
     .digest('hex')
 
   return {
@@ -117,7 +117,7 @@ export function signTusUpload(videoId, { ttlSeconds = UPLOAD_TTL_SECONDS } = {})
       AuthorizationSignature: signature,
       AuthorizationExpire: expires,
       VideoId: videoId,
-      LibraryId: env.bunnyLibraryId,
+      LibraryId: cfg.bunnyLibraryId,
     },
   }
 }

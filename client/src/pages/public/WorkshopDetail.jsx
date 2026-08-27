@@ -61,7 +61,20 @@ export default function WorkshopDetail() {
     <div className="bg-wl-cream">
       {toast.node}
 
-      <section className={cn('art-sheen relative px-5 py-16 text-white', workshop.bannerClass)}>
+      {/* The hero carries text, so an image sits behind a scrim rather than
+          replacing the block — white copy has to stay readable over a photo. */}
+      <section
+        className={cn('art-sheen relative px-5 py-16 text-white', workshop.bannerClass)}
+        style={
+          workshop.image
+            ? {
+                backgroundImage: `linear-gradient(rgba(6,40,37,0.62), rgba(6,40,37,0.62)), url(${workshop.image})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : undefined
+        }
+      >
         <div className="mx-auto grid max-w-shell grid-cols-[1.2fr_1fr] items-center gap-10 mx-960:grid-cols-1">
           <div className="relative z-10">
             <nav className="mb-3 text-[0.8rem] text-white/75" aria-label="Breadcrumb">

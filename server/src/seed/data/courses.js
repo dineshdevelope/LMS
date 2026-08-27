@@ -1,4 +1,12 @@
 /**
+ * Course catalogue.
+ *
+ * `image` / `imageAlt` are stock placeholders from Unsplash so the design can
+ * be reviewed with real artwork — every URL was checked to resolve before being
+ * committed. They are meant to be replaced with the client's own photography;
+ * the seeder never overwrites an image set in the admin panel.
+ */
+/**
  * Transcribed from the static site:
  *  - catalog facets/prices/ratings from the data-* attributes in courses/index.html
  *  - the SEO Mastery detail content from courses/seo.html
@@ -242,6 +250,9 @@ export const courses = [
   {
     title: 'SEO Mastery',
     slug: 'seo-mastery',
+    image:
+      'https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'An analytics dashboard on a laptop screen',
     topic: 'SEO',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -264,6 +275,9 @@ export const courses = [
   {
     title: 'Meta Ads Foundations',
     slug: 'meta-ads-foundations',
+    image:
+      'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Social media apps on a phone',
     topic: 'Social Advertising',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -285,6 +299,9 @@ export const courses = [
   {
     title: 'Google Ads Essentials',
     slug: 'google-ads-essentials',
+    image:
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A marketing performance dashboard',
     topic: 'PPC',
     languages: ['English'],
     price: 'paid',
@@ -305,6 +322,9 @@ export const courses = [
   {
     title: 'Social Advertising',
     slug: 'social-advertising',
+    image:
+      'https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A creator filming social content',
     topic: 'Social Advertising',
     languages: ['Tamil'],
     price: 'paid',
@@ -325,6 +345,9 @@ export const courses = [
   {
     title: 'PPC Essentials',
     slug: 'ppc-essentials',
+    image:
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Campaign metrics on a screen',
     topic: 'PPC',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -345,6 +368,9 @@ export const courses = [
   {
     title: 'Affiliate Marketing Lab',
     slug: 'affiliate-marketing-lab',
+    image:
+      'https://images.unsplash.com/photo-1556155092-490a1ba16284?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Two people reviewing revenue charts',
     topic: 'Affiliate Marketing',
     languages: ['Tamil'],
     price: 'paid',
@@ -365,6 +391,9 @@ export const courses = [
   {
     title: 'Funnel Building Lab',
     slug: 'funnel-building-lab',
+    image:
+      'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A team mapping a customer journey',
     topic: 'Funnel',
     languages: ['English'],
     price: 'paid',
@@ -386,6 +415,9 @@ export const courses = [
   {
     title: 'Branding & Copywriting',
     slug: 'branding-copywriting',
+    image:
+      'https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A writer working at a laptop',
     topic: 'Copywriting',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -406,6 +438,9 @@ export const courses = [
   {
     title: 'Ads Power Combo',
     slug: 'ads-power-combo',
+    image:
+      'https://images.unsplash.com/photo-1533750349088-cd871a92f312?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Advertising analytics on two screens',
     topic: 'PPC',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -426,6 +461,9 @@ export const courses = [
   {
     title: 'Organic Growth Combo',
     slug: 'organic-growth-combo',
+    image:
+      'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A laptop showing growth charts',
     topic: 'SEO',
     languages: ['Tamil', 'English'],
     price: 'paid',
@@ -446,6 +484,9 @@ export const courses = [
   {
     title: 'Digital Marketing Starter',
     slug: 'digital-marketing-starter',
+    image:
+      'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A marketing planning session',
     topic: 'SEO',
     languages: ['Tamil', 'English'],
     price: 'free',
@@ -465,6 +506,9 @@ export const courses = [
   {
     title: 'Copywriting Sprint',
     slug: 'copywriting-sprint',
+    image:
+      'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A notebook and pen on a desk',
     topic: 'Copywriting',
     languages: ['Tamil'],
     price: 'free',
@@ -484,6 +528,9 @@ export const courses = [
   {
     title: 'Social Media Basics',
     slug: 'social-media-basics',
+    image:
+      'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'A phone showing social feeds',
     topic: 'Social Advertising',
     languages: ['English'],
     price: 'free',

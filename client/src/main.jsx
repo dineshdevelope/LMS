@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
-import { FeatureProvider } from './context/FeatureContext.jsx'
+import { SiteConfigProvider } from './context/SiteConfigContext.jsx'
 import { installGlobalHandlers } from './lib/observability.js'
 import './index.css'
 
@@ -31,11 +31,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ErrorBoundary scope="root">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <FeatureProvider>
+          <SiteConfigProvider>
             <AuthProvider>
               <App />
             </AuthProvider>
-          </FeatureProvider>
+          </SiteConfigProvider>
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>

@@ -27,6 +27,7 @@ import { blogPosts } from './data/blog.js'
 import { channels } from './data/community.js'
 import { practiceItems } from './data/admin.js'
 import { pointRules, badges } from './data/gamification.js'
+import { seedTaxonomy } from './taxonomy.js'
 
 /**
  * Upsert a list of plain seed objects by natural key.
@@ -119,11 +120,20 @@ export async function seedContent() {
       enrolledCount: _enrolledCount,
       enrolledLabel: _enrolledLabel,
       status: _status,
+      image: seedImage,
+      imageAlt: seedImageAlt,
       ...content
     } = c
 
     return {
       ...content,
+      /*
+       * The seeded images are stock placeholders. Once an operator has put
+       * their own artwork on a course, republishing content must not drop it
+       * back to a stock photo — so the seed value only fills an empty field.
+       */
+      image: existing?.image || seedImage,
+      imageAlt: existing?.image ? existing.imageAlt : seedImageAlt,
       ...(existing
         ? { status: existing.status }
         : // A brand-new course starts as a Draft regardless of what the seed data
@@ -167,6 +177,12 @@ export async function seedContent() {
   /* --------------------------- gamification ------------------------------ */
   tally('point rules', await upsertAll(M.PointRule, 'activity', pointRules))
   tally('badges', await upsertAll(M.Badge, 'name', badges))
+
+  /* ------------------------------ taxonomy ------------------------------- */
+  // Runs after the catalogue so it can observe the topics, languages and
+  // categories the content actually uses. Adds terms, never removes or
+  // rewrites one an operator has since edited.
+  await seedTaxonomy()
 
   /* ------------------------------ settings ------------------------------- */
   // Created on first run only — the admin settings screen owns it afterwards.

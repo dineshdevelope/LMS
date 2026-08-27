@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { api, apiError } from '../../api/client.js'
 import { Button, cn, Loading } from '../../components/ui/index.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
+import useProgramCopy from '../../hooks/useProgramCopy.js'
+import { useBranding } from '../../context/SiteConfigContext.jsx'
 
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 
@@ -44,6 +46,12 @@ export default function ProgramDetail() {
 
   useDocumentTitle(program ? `${program.title} | Growth Scholar` : 'Program | Growth Scholar')
 
+  // Section headings and button labels are editable per program; anything the
+  // operator left blank falls back to the wording the page shipped with.
+  // Resolved before the early returns below, so the hook order never varies.
+  const { copy, cta, phaseLabels } = useProgramCopy(program)
+  const { brandName } = useBranding()
+
   if (isPending) return <Loading />
   if (error) {
     return (
@@ -57,8 +65,10 @@ export default function ProgramDetail() {
     )
   }
 
-  const during = program.outcomes?.filter((o) => o.phase === 'During the Program') || []
-  const after = program.outcomes?.filter((o) => o.phase === 'After the Program') || []
+  const outcomeColumns = phaseLabels.map((title) => ({
+    title,
+    items: program.outcomes?.filter((o) => o.phase === title) || [],
+  }))
 
   return (
     <>
@@ -81,18 +91,18 @@ export default function ProgramDetail() {
               ))}
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button to="/signup" size="lg">
-                Apply Now
+              <Button to={cta('heroApply').to} size="lg">
+                {cta('heroApply').label}
               </Button>
-              <Button href="#curriculum" variant="outline" size="lg">
-                See Curriculum
+              <Button href={cta('heroCurriculum').to} variant="outline" size="lg">
+                {cta('heroCurriculum').label}
               </Button>
             </div>
           </div>
           <div className="overflow-hidden rounded-xl2 shadow-soft">
             <img
               src={program.heroImage}
-              alt="Growth team reviewing campaign performance"
+              alt={program.title}
               width={1400}
               height={900}
               className="h-full w-full object-cover"
@@ -105,18 +115,13 @@ export default function ProgramDetail() {
       <section className="px-5 py-16">
         <div className="mx-auto max-w-shell">
           <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-            During & after the program
+            {copy('outcomes').eyebrow}
           </p>
-          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">What you build, learn, and leave with</h2>
-          <p className="mt-2 text-muted">
-            Real campaigns. Real feedback. A portfolio you can defend.
-          </p>
+          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">{copy('outcomes').heading}</h2>
+          <p className="mt-2 text-muted">{copy('outcomes').subhead}</p>
 
           <div className="mt-8 grid grid-cols-2 gap-8 mx-960:grid-cols-1">
-            {[
-              { title: 'During the Program', items: during },
-              { title: 'After the Program', items: after },
-            ].map((col) => (
+            {outcomeColumns.map((col) => (
               <div key={col.title}>
                 <h3 className="mb-4 text-[1.1rem]">{col.title}</h3>
                 <div className="grid gap-3">
@@ -155,12 +160,10 @@ export default function ProgramDetail() {
         <section className="bg-surface-mist px-5 py-16">
           <div className="mx-auto max-w-shell">
             <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-              Not a certificate factory
+              {copy('comparison').eyebrow}
             </p>
-            <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">
-              Not another digital marketing course. A build sprint.
-            </h2>
-            <p className="mt-2 text-muted">You show up. You ship. You leave with proof.</p>
+            <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">{copy('comparison').heading}</h2>
+            <p className="mt-2 text-muted">{copy('comparison').subhead}</p>
             <div className="mt-8 grid grid-cols-2 gap-6 mx-960:grid-cols-1">
               {[program.comparison.theirs, program.comparison.ours].map((col, i) => (
                 <div
@@ -192,12 +195,10 @@ export default function ProgramDetail() {
       <section id="curriculum" className="scroll-mt-24 px-5 py-16">
         <div className="mx-auto max-w-shell">
           <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-            Week-by-week
+            {copy('curriculum').eyebrow}
           </p>
-          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">
-            Curriculum built like a real growth team
-          </h2>
-          <p className="mt-2 text-muted">Validate → Acquire → Convert → Compound.</p>
+          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">{copy('curriculum').heading}</h2>
+          <p className="mt-2 text-muted">{copy('curriculum').subhead}</p>
 
           <div className="mt-8 grid gap-4">
             {program.curriculum?.map((c) => (
@@ -231,9 +232,9 @@ export default function ProgramDetail() {
       <section className="bg-surface-mist px-5 py-16">
         <div className="mx-auto max-w-shell">
           <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-            Who it’s for
+            {copy('audience').eyebrow}
           </p>
-          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">Built for people ready to ship</h2>
+          <h2 className="text-[clamp(1.5rem,2.6vw,2rem)]">{copy('audience').heading}</h2>
           <div className="mt-8 grid grid-cols-3 gap-5 mx-960:grid-cols-1">
             {program.audience?.map((a) => (
               <article key={a.step} className="rounded-lg2 bg-white p-6 shadow-softer">
@@ -251,9 +252,9 @@ export default function ProgramDetail() {
         <div className="mx-auto grid max-w-shell grid-cols-[1.2fr_1fr] items-start gap-10 mx-960:grid-cols-1">
           <div>
             <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-              Selection
+              {copy('admission').eyebrow}
             </p>
-            <h2 className="text-[clamp(1.4rem,2.4vw,1.9rem)]">How admission works</h2>
+            <h2 className="text-[clamp(1.4rem,2.4vw,1.9rem)]">{copy('admission').heading}</h2>
             <ol className="mt-6 grid gap-3">
               {program.admission?.map((s, i) => (
                 <li
@@ -274,7 +275,7 @@ export default function ProgramDetail() {
 
           <aside className="rounded-xl2 border border-line bg-white p-7 shadow-soft">
             <p className="text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
-              Investment
+              {copy('pricing').eyebrow}
             </p>
             <p className="mt-2 text-[2.1rem] font-black text-brand-deep">
               {inr(program.pricing?.amount || 0)}
@@ -288,11 +289,11 @@ export default function ProgramDetail() {
                 </li>
               ))}
             </ul>
-            <Button to="/signup" block className="mt-6">
-              Apply for Cohort
+            <Button to={cta('pricingApply').to} block className="mt-6">
+              {cta('pricingApply').label}
             </Button>
-            <Button to="/?mentor=1" variant="outline" block className="mt-2">
-              Talk to the Team
+            <Button to={cta('pricingTalk').to} variant="outline" block className="mt-2">
+              {cta('pricingTalk').label}
             </Button>
           </aside>
         </div>
@@ -301,7 +302,7 @@ export default function ProgramDetail() {
       {/* ----------------------------- testimonials ------------------------------ */}
       <section className="bg-surface-mist px-5 py-16">
         <div className="mx-auto max-w-shell">
-          <h2 className="mb-8 text-[clamp(1.4rem,2.4vw,1.9rem)]">Learner stories</h2>
+          <h2 className="mb-8 text-[clamp(1.4rem,2.4vw,1.9rem)]">{copy('testimonials').heading}</h2>
           <div className="grid grid-cols-3 gap-6 mx-960:grid-cols-1">
             {program.testimonials?.map((t) => (
               <blockquote key={t.author} className="rounded-lg2 bg-white p-6 shadow-softer">
@@ -321,7 +322,7 @@ export default function ProgramDetail() {
           <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent-mid">
             FAQ
           </p>
-          <h2 className="mb-6 text-[clamp(1.4rem,2.4vw,1.9rem)]">Frequently asked questions</h2>
+          <h2 className="mb-6 text-[clamp(1.4rem,2.4vw,1.9rem)]">{copy('faqs').heading}</h2>
           <div className="grid gap-2">
             {program.faqs?.map((f) => (
               <Faq key={f.q} {...f} />
@@ -333,24 +334,26 @@ export default function ProgramDetail() {
       <section className="brand-wash-deep px-5 py-16 text-center text-white">
         <div className="mx-auto max-w-shell">
           <p className="mb-2 text-[0.8rem] font-bold uppercase tracking-[0.14em] text-accent">
-            Growth Scholar
+            {copy('cta').eyebrow || brandName}
           </p>
-          <h2 className="text-white text-[clamp(1.5rem,2.6vw,2rem)]">
-            Stop watching growth. Start shipping it.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/85">
-            12 weeks. Real campaigns. One portfolio that proves you can grow.
-          </p>
+          <h2 className="text-white text-[clamp(1.5rem,2.6vw,2rem)]">{copy('cta').heading}</h2>
+          {copy('cta').subhead && (
+            <p className="mx-auto mt-3 max-w-xl text-white/85">{copy('cta').subhead}</p>
+          )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button to="/signup" variant="light" size="lg">
-              Apply Now
+            <Button to={cta('finalApply').to} variant="light" size="lg">
+              {cta('finalApply').label}
             </Button>
-            <Link
-              to="/courses/seo-mastery"
-              className="self-center text-[0.9rem] font-semibold text-accent underline-offset-4 hover:underline"
-            >
-              Or start with SEO Mastery
-            </Link>
+            {/* The cross-sell only renders when an operator has set one, rather
+                than hardcoding a link to one particular course. */}
+            {cta('finalSecondary').label && cta('finalSecondary').to && (
+              <Link
+                to={cta('finalSecondary').to}
+                className="self-center text-[0.9rem] font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                {cta('finalSecondary').label}
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -15,6 +15,8 @@ import { attachUser } from './middleware/auth.js'
 import { errorHandler, notFound } from './middleware/error.js'
 
 import configRoutes from './routes/config.routes.js'
+import showcaseRoutes from './routes/showcase.routes.js'
+import { refreshRuntimeConfig } from './services/runtimeConfig.js'
 import authRoutes from './routes/auth.routes.js'
 import courseRoutes from './routes/course.routes.js'
 import programRoutes from './routes/program.routes.js'
@@ -62,7 +64,27 @@ app.use(
         'script-src': ["'self'", RZP_CHECKOUT],
         'style-src': ["'self'", "'unsafe-inline'", FONTSHARE_CSS],
         'font-src': ["'self'", 'data:', FONTSHARE_FILES, FONTSHARE_CSS],
-        'img-src': ["'self'", 'data:', 'blob:', BUNNY_CDN, BUNNY_EMBED, RZP_CDN, RZP_CHECKOUT],
+        /*
+         * `https:` rather than a host list, because image URLs are now operator
+         * input: the logo, favicon, course covers, workshop banners and blog
+         * heroes are all pasted into the admin panel and can point at any CDN.
+         * A fixed allowlist would block whatever host the client actually uses,
+         * and the failure only appears in production — the dev server does not
+         * apply this policy, so it would have shipped looking fine.
+         *
+         * Widened for images only. Scripts, frames and connections stay pinned
+         * to named hosts, which is where the real risk is.
+         */
+        'img-src': [
+          "'self'",
+          'data:',
+          'blob:',
+          'https:',
+          BUNNY_CDN,
+          BUNNY_EMBED,
+          RZP_CDN,
+          RZP_CHECKOUT,
+        ],
         'media-src': ["'self'", 'blob:', BUNNY_CDN],
         'frame-src': ["'self'", BUNNY_EMBED, RZP_CHECKOUT, RZP_API],
         'connect-src': ["'self'", BUNNY_CDN, RZP_API, RZP_CHECKOUT, RZP_TELEMETRY],
@@ -138,6 +160,7 @@ app.get('/api/health', async (_req, res) => {
 })
 
 app.use('/api/config', configRoutes)
+app.use('/api/showcase', showcaseRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/courses', courseRoutes)
 app.use('/api/programs', programRoutes)
@@ -226,6 +249,10 @@ process.on('uncaughtException', (err) => {
 // Under test the suite owns the connection and supertest drives `app` directly.
 if (!env.isTest) {
   connectDb()
+    // Admin-set credentials and feature flags live in the database, so they can
+    // only be read once it is reachable. Loaded before the port opens, or the
+    // first requests would be served from the environment alone.
+    .then(() => refreshRuntimeConfig())
     .then(() => {
       app.listen(env.port, () => {
         console.log(`[server] listening on http://localhost:${env.port}`)

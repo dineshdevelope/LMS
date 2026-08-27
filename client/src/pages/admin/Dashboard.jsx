@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
 import { cn, Loading, Panel, StatusPill } from '../../components/ui/index.jsx'
 import { ChartSvg, DataTable, KpiRow, PageHead, StatCard } from '../../components/admin/index.jsx'
-import { useFeatures, visibleNav } from '../../context/FeatureContext.jsx'
+import { useFeatures, visibleNav } from '../../context/SiteConfigContext.jsx'
 import useDocumentTitle from '../../hooks/useDocumentTitle.js'
 
 const inr = (n) => `₹ ${Number(n || 0).toLocaleString('en-IN')}`

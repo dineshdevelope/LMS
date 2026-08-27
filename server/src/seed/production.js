@@ -1,6 +1,6 @@
 import * as M from '../models/index.js'
-import { env } from '../config/env.js'
 import { error, log } from './guard.js'
+import { cfg } from '../services/runtimeConfig.js'
 
 /**
  * Going-live checks, kept out of `seedContent` so publishing content stays a
@@ -277,4 +277,4 @@ export async function resetInventedStats() {
  * The operator mailbox. Password reset and every operational notification go
  * here, so it must be a real, monitored inbox — not an alias nobody reads.
  */
-export const productionAdminEmail = () => env.adminEmail
+export const productionAdminEmail = () => cfg.adminEmail

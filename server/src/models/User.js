@@ -7,6 +7,13 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['student', 'admin'], default: 'student', index: true },
+    /*
+     * Suspension. Checked in attachUser, so a suspended account is refused on
+     * the very next request rather than merely being unable to sign in again —
+     * a seven-day cookie would otherwise outlive the suspension by a week.
+     */
+    suspendedAt: { type: Date, index: true },
+    suspendedReason: String,
     avatarInitials: String,
     phone: String,
     education: String,
